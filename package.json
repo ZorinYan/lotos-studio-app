@@ -1,7 +1,7 @@
 {
   "name": "lotos-studio-app",
   "private": true,
-  "description": "Корневые npm-скрипты → personal_acc_lotos/",
+  "description": "Lotos VK Mini App — корневые npm-скрипты → personal_acc_lotos/",
   "scripts": {
     "dev": "npm --prefix personal_acc_lotos run dev",
     "dev:all": "npm --prefix personal_acc_lotos run dev:all",

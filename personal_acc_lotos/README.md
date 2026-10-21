@@ -34,10 +34,10 @@ npm run dev
 - Фронт: Vercel (`vercel.json`)
 - API: Render (`render.yaml`)
 
-На Free Render API не засыпает за счёт: встроенного keep-alive (`keepalive.py`), GitHub Actions (`.github/workflows/render-keepalive.yml`) и взаимного ping с VK-ботом (`KEEPALIVE_EXTRA_URLS` в `render.yaml`).
+На Free Render API не засыпает за счёт: встроенного keep-alive (`keepalive.py`) и GitHub Actions (`.github/workflows/render-keepalive.yml`).
 
 ## Авторизация
 
 Многоуровневый вход без SMS: телефон → (пароль, если уже задан) или имя в студии → задать пароль при первом входе. `authenticated` только при телефоне и `password_hash` в БД.
 
-На Render задайте `VK_APP_SECRET` (защищённый ключ мини-приложения) и `VK_GROUP_TOKEN` (тот же, что у бота). Локально: `SKIP_VK_SIGN=true` в `server/.env`.
+На Render задайте `VK_APP_SECRET` (защищённый ключ мини-приложения) и при необходимости `VK_GROUP_TOKEN`. Локально: `SKIP_VK_SIGN=true` в `.env`.

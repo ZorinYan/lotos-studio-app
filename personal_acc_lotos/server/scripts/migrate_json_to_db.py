@@ -4,7 +4,6 @@
 Примеры:
   cd personal_acc_lotos/server
   set DATABASE_URL=postgresql://...
-  python scripts/migrate_json_to_db.py ../../lotos_vk_bot/data/users.json
   python scripts/migrate_json_to_db.py data/users.json
 """
 
@@ -104,11 +103,8 @@ def main() -> int:
 
     paths = [Path(p) for p in args.paths]
     if not paths:
-        default_candidates = [
-            Path(__file__).resolve().parent.parent / "data" / "users.json",
-            Path(__file__).resolve().parents[3] / "lotos_vk_bot" / "data" / "users.json",
-        ]
-        paths = [p for p in default_candidates if p.exists()]
+        default = Path(__file__).resolve().parent.parent / "data" / "users.json"
+        paths = [default] if default.exists() else []
 
     if not paths:
         print("users.json не найден. Укажите путь аргументом.", file=sys.stderr)

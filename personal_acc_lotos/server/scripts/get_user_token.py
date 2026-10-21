@@ -1,22 +1,28 @@
 """
 Получить YCLIENTS_USER_TOKEN для .env.
 
-Запуск:
+Запуск из personal_acc_lotos/server:
     python scripts/get_user_token.py
 
-Нужны переменные в .env:
+Нужны в personal_acc_lotos/.env (или server/.env):
     YCLIENTS_PARTNER_TOKEN
     YCLIENTS_LOGIN
     YCLIENTS_PASSWORD
 """
 
+from __future__ import annotations
+
 import os
 import sys
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
+_SERVER_DIR = Path(__file__).resolve().parent.parent
+for env_file in (_SERVER_DIR.parent / ".env", _SERVER_DIR / ".env"):
+    if env_file.exists():
+        load_dotenv(env_file, override=True)
 
 PARTNER_TOKEN = os.getenv("YCLIENTS_PARTNER_TOKEN", "")
 LOGIN = os.getenv("YCLIENTS_LOGIN", "")
@@ -25,7 +31,9 @@ PASSWORD = os.getenv("YCLIENTS_PASSWORD", "")
 
 def main() -> int:
     if not PARTNER_TOKEN or not LOGIN or not PASSWORD:
-        print("Добавьте в .env: YCLIENTS_PARTNER_TOKEN, YCLIENTS_LOGIN, YCLIENTS_PASSWORD")
+        print(
+            "Добавьте в .env: YCLIENTS_PARTNER_TOKEN, YCLIENTS_LOGIN, YCLIENTS_PASSWORD"
+        )
         return 1
 
     response = requests.post(

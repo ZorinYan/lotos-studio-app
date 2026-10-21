@@ -15,7 +15,6 @@ dist-ssr/
 .env.local
 .env.production
 .env.*.local
-lotos_vk_bot/.env
 personal_acc_lotos/.env
 personal_acc_lotos/server/.env
 
@@ -24,7 +23,6 @@ personal_acc_lotos/server/.env
 !**/.env.example
 
 # User phones and sessions
-lotos_vk_bot/data/users.json
 personal_acc_lotos/server/data/users.json
 
 # IDE / OS

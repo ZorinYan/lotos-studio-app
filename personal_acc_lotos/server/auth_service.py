@@ -17,7 +17,7 @@ from yclients_adapter import (
 
 ensure_lib_path()
 
-from yclients.formatters_cabinet import _client_name  # noqa: E402
+from yclients.display import client_name as format_client_name  # noqa: E402
 from utils.client_name import client_has_surname, client_names_match  # noqa: E402
 from utils.phone import format_phone_display, normalize_phone  # noqa: E402
 from dev_impersonation import clear_session as clear_dev_session
@@ -251,7 +251,7 @@ def check_phone(vk_user_id: int, raw_phone: str, config: MiniAppConfig) -> Phone
         )
 
     if is_developer(vk_user_id):
-        client_name = _client_name(profile)
+        client_name = format_client_name(profile)
         set_dev_session(vk_user_id, phone, client_name)
         return PhoneCheckResult(
             step="authenticated",
@@ -305,7 +305,7 @@ def verify_name(
             f"Проверьте номер и попробуйте снова или запишитесь онлайн: {config.yclients_booking_url}",
         )
 
-    client_name = _client_name(profile)
+    client_name = format_client_name(profile)
     _forget_phone_step(vk_user_id)
 
     if is_developer(vk_user_id):

@@ -1,29 +1,32 @@
 """
-Проверить, хватает ли прав у YCLIENTS_USER_TOKEN для работы бота.
+Проверить права YCLIENTS_USER_TOKEN для API мини-приложения.
 
-Запуск:
+Запуск из personal_acc_lotos/server:
     python scripts/check_permissions.py
 """
 
-import os
+from __future__ import annotations
+
 import sys
+from pathlib import Path
 
-from dotenv import load_dotenv
+_SERVER_DIR = Path(__file__).resolve().parent.parent
+if str(_SERVER_DIR) not in sys.path:
+    sys.path.insert(0, str(_SERVER_DIR))
 
-load_dotenv()
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-
-from config import load_config
-from yclients import YClientsClient, YClientsError
+from yclients_adapter import (  # noqa: E402
+    YClientsError,
+    create_yclients_client,
+)
+from miniapp_config import load_config  # noqa: E402
 
 
 def main() -> int:
     try:
         config = load_config()
-        client = YClientsClient(config)
+        client = create_yclients_client(config)
         permissions = client.get_permissions()
-    except YClientsError as error:
+    except (YClientsError, RuntimeError) as error:
         print(error)
         return 1
 
@@ -54,7 +57,7 @@ def main() -> int:
         missing.append("Телефоны клиентов")
 
     if not missing:
-        print("Права в порядке — бот может работать с абонементами и личным кабинетом.")
+        print("Права в порядке — API может работать с абонементами и кабинетом.")
         return 0
 
     print("Не хватает прав:", ", ".join(missing))

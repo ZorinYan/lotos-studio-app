@@ -1,16 +1,22 @@
 import threading
 import time
 from datetime import date, datetime, timedelta
+from typing import Protocol
 
 import requests
 
-from config import Config
 from utils.dates import (
     parse_record_datetime,
     studio_now,
     studio_today,
     studio_timezone,
 )
+
+
+class YClientsConfig(Protocol):
+    yclients_partner_token: str
+    yclients_user_token: str
+    yclients_company_id: int
 
 _RETRYABLE = (
     requests.exceptions.ConnectionError,
@@ -30,7 +36,7 @@ LOYALTY_PERMISSION_HINT = (
     "нет права «Лояльность».\n\n"
     "Что сделать:\n"
     "1. YClients → Настройки → Сотрудники\n"
-    "2. Выберите владельца или отдельного сотрудника для бота\n"
+    "2. Выберите владельца или сотрудника для API\n"
     "3. Права доступа → включите «Лояльность»\n"
     "4. Заново получите токен: python scripts/get_user_token.py\n\n"
     "Проверить права: python scripts/check_permissions.py"
@@ -56,7 +62,7 @@ class YClientsNetworkError(YClientsError):
 class YClientsClient:
     BASE_URL = "https://api.yclients.com/api/v1"
 
-    def __init__(self, config: Config) -> None:
+    def __init__(self, config: YClientsConfig) -> None:
         self.config = config
         self._lock = threading.Lock()
         self.session = requests.Session()

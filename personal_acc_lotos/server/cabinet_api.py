@@ -23,7 +23,7 @@ ensure_lib_path()
 
 from utils import storage  # noqa: E402
 from utils.phone import format_phone_display  # noqa: E402
-from yclients.formatters_cabinet import _client_name  # noqa: E402
+from yclients.display import client_name as format_client_name  # noqa: E402
 from utils.dates import format_date_short  # noqa: E402
 from yclients.client import YClientsClient  # noqa: E402
 
@@ -120,7 +120,7 @@ def load_cabinet(
         ) from None
 
     profile = data.profile
-    client_name = _client_name(profile)
+    client_name = format_client_name(profile)
     client_id = profile["id"]
 
     try:

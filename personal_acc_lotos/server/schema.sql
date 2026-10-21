@@ -1,4 +1,4 @@
--- Схема PostgreSQL для Lotos (Supabase / Neon). Мини-app + VK-бот.
+-- Схема PostgreSQL для Lotos Mini App (Supabase / Neon).
 -- Таблицы уже созданы вручную; файл для справки и новых окружений.
 
 CREATE TABLE IF NOT EXISTS users (

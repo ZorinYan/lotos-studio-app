@@ -10,24 +10,26 @@ from yclients.abonement_utils import (
     _parse_balance_string_value,
     abonement_balance_count,
     abonement_expiry_date,
+    abonement_expiry_raw,
+    format_abonement_freeze,
     is_active_abonement,
     is_issued_abonement,
 )
-from yclients.formatters import status_icon
-from yclients.formatters_cabinet import _service_titles, _staff_name
+from yclients.display import service_titles, staff_name, status_icon
 from utils.dates import format_date_short, format_datetime_short
-from yclients.abonement_utils import format_abonement_expiry, format_abonement_freeze
 
 
-def _clean_expiry(expiry: str | None) -> str | None:
-    if not expiry:
+def _format_expiry(item: dict) -> str | None:
+    expiry_dt = abonement_expiry_date(item)
+    if expiry_dt:
+        return format_date_short(expiry_dt.isoformat())
+    raw = abonement_expiry_raw(item)
+    if not raw:
         return None
-    return (
-        expiry.replace("📅  Действует до:  ", "")
-        .replace("📅  ", "")
-        .strip()
-        or None
-    )
+    formatted = format_date_short(raw)
+    if formatted and formatted != "—":
+        return formatted
+    return raw[:10]
 
 
 def _format_ts(raw) -> str | None:
@@ -176,8 +178,8 @@ def serialize_usage_visit(visit: dict) -> dict:
     return {
         "datetime": format_datetime_short(dt_raw),
         "dateIso": date_iso,
-        "service": _service_titles(visit),
-        "staff": _staff_name(visit),
+        "service": service_titles(visit),
+        "staff": staff_name(visit),
     }
 
 
@@ -248,7 +250,6 @@ def pick_primary_abonement(abonements: list[dict]) -> dict | None:
 def serialize_abonement(item: dict) -> dict:
     status = item.get("status", {})
     status_title = status.get("extended_title") or status.get("title", "—")
-    expiry = format_abonement_expiry(item)
     services = extract_balance_services(item)
     abonement_type = item.get("type") or {}
     expiry_dt = abonement_expiry_date(item)
@@ -256,6 +257,12 @@ def serialize_abonement(item: dict) -> dict:
     total = abonement_balance_total(item)
     if (remaining is None or remaining == 0) and is_issued_abonement(item):
         remaining = total
+
+    freeze_lines = [
+        line.replace("❄️  ", "").strip()
+        for line in format_abonement_freeze(item)
+        if line.strip()
+    ]
 
     return {
         "id": item.get("id"),
@@ -267,7 +274,7 @@ def serialize_abonement(item: dict) -> dict:
         "status": status_title,
         "statusIcon": status_icon(status_title),
         "number": str(item.get("number", "—")),
-        "expiry": _clean_expiry(expiry),
+        "expiry": _format_expiry(item),
         "expiryDate": expiry_dt.isoformat() if expiry_dt else None,
         "activatedDate": _format_ts(item.get("activated_date")),
         "createdDate": _format_ts(item.get("created_date")),
@@ -275,7 +282,5 @@ def serialize_abonement(item: dict) -> dict:
         "allowFreeze": bool(abonement_type.get("allow_freeze")),
         "freezeLimit": abonement_type.get("freeze_limit"),
         "typeCost": abonement_type.get("cost"),
-        "freezeLines": [
-            line.replace("❄️  ", "") for line in format_abonement_freeze(item)
-        ],
+        "freezeLines": freeze_lines,
     }
