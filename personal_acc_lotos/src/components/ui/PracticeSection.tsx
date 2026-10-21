@@ -57,6 +57,7 @@ function ServiceChart({ buckets }: { buckets: PracticeDashboardData['serviceBuck
     <div className="practice-card lotos-card practice-services">
       <p className="practice-card__eyebrow">Направления</p>
       <h4 className="practice-card__title">Чем вы занимаетесь</h4>
+      <p className="practice-services__hint">Топ‑5 по визитам за последний год</p>
       <div className="practice-services__list">
         {buckets.map((item) => (
           <div key={item.title} className="practice-services__row">

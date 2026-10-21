@@ -1,9 +1,28 @@
 .home-vk-posts {
-  margin-top: 24px;
+  margin-top: 0;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
+}
+
+.home-vk-posts--single .home-vk-posts__track {
+  overflow-x: hidden;
+  scroll-snap-type: none;
+}
+
+.home-vk-posts--single .home-vk-posts__card {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+}
+
+.home-vk-posts--single .home-vk-posts__image {
+  max-height: 160px;
+}
+
+.home-vk-posts--single .home-vk-posts__text {
+  -webkit-line-clamp: 3;
 }
 
 .home-vk-posts__title {

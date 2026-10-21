@@ -1,17 +1,95 @@
 .home-abonement {
+  display: block;
+  width: 100%;
+  margin: 0;
   padding: var(--lotos-space-lg);
-  margin-bottom: var(--lotos-space-md);
-  cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  border: 1px solid var(--lotos-border);
+  border-radius: var(--lotos-radius-md);
   background: var(--lotos-widget-gradient);
+  box-shadow: var(--lotos-shadow-sm);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition:
+    box-shadow var(--lotos-duration-fast) ease,
+    transform var(--lotos-duration-fast) var(--lotos-ease-out);
 }
 
 .home-abonement:active {
   transform: scale(0.99);
 }
 
-.home-abonement--empty {
-  text-align: center;
+.home-abonement--compact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.home-abonement__compact-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-abonement__eyebrow {
+  margin: 0 0 4px;
+  font-size: var(--lotos-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lotos-orchid);
+}
+
+.home-abonement__title {
+  margin: 0;
+  font-family: var(--lotos-font-display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--lotos-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-abonement--compact .home-abonement__title {
+  font-size: 16px;
+}
+
+.home-abonement:not(.home-abonement--compact) .home-abonement__title {
+  font-size: 22px;
+  white-space: normal;
+  margin-bottom: 8px;
+}
+
+.home-abonement__compact-meta {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--lotos-text-secondary);
+}
+
+.home-abonement__compact-count {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--lotos-ink);
+  color: var(--lotos-text-on-plum);
+  font-family: var(--lotos-font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.home-abonement__chevron {
+  flex-shrink: 0;
+  color: var(--lotos-orchid);
+  font-size: 18px;
 }
 
 .home-abonement__header {
@@ -19,24 +97,12 @@
   justify-content: space-between;
   gap: var(--lotos-space-md);
   align-items: flex-start;
-  margin-bottom: var(--lotos-space-md);
+  margin-bottom: var(--lotos-space-sm);
 }
 
-.home-abonement__eyebrow {
-  margin: 0 0 6px;
-  font-size: var(--lotos-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lotos-rose);
-}
-
-.home-abonement__title {
-  margin: 0 0 8px;
-  font-family: var(--lotos-font-display);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--lotos-text);
+.home-abonement__info {
+  min-width: 0;
+  flex: 1;
 }
 
 .home-abonement__status {
@@ -44,7 +110,7 @@
   font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: var(--lotos-radius-pill);
+  border-radius: var(--lotos-radius-sm);
 }
 
 .home-abonement__status--active {
@@ -72,62 +138,18 @@
   color: var(--lotos-text-secondary);
 }
 
-.home-abonement__info {
-  min-width: 0;
-  flex: 1;
-}
-
-.home-abonement__ring-wrap {
-  flex-shrink: 0;
-  padding: 8px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--lotos-plum) 0%, var(--lotos-plum-soft) 100%);
-  box-shadow: var(--lotos-shadow-plum);
-}
-
-.home-abonement__ring-num {
-  display: block;
-  font-family: var(--lotos-font-display);
-  font-size: 24px;
-  line-height: 1;
-  font-weight: 600;
-}
-
-.home-abonement__ring-label {
-  display: block;
-  margin-top: 2px;
-  font-size: 9px;
-  line-height: 1.1;
-  opacity: 0.88;
-  text-transform: lowercase;
-}
-
-.home-abonement__services {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.home-abonement__service {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: var(--lotos-caption);
-  color: var(--lotos-text-secondary);
-}
-
-.home-abonement__service strong {
-  color: var(--lotos-plum);
-}
-
 .home-abonement__expiry {
   margin: 0;
   font-size: var(--lotos-caption);
   color: var(--lotos-text-muted);
 }
 
-.home-abonement__hint {
-  margin: 0;
-  font-size: var(--lotos-caption);
-  color: var(--lotos-text-muted);
+.home-abonement--empty.home-abonement--compact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.home-abonement--empty .home-abonement__title {
+  white-space: normal;
 }

@@ -9,7 +9,7 @@ type AppHeaderProps = {
 }
 
 export function AppHeader({
-  title = 'Lotos Studio',
+  title = 'Lotos',
   onCabinetClick,
   showCabinetButton = true,
   onBack,
@@ -20,15 +20,23 @@ export function AppHeader({
         {onBack ? (
           <button type="button" className="app-header__back" onClick={onBack} aria-label="Назад">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M12.5 15L7.5 10L12.5 5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         ) : (
-          <span className="app-header__mark" aria-hidden="true">🪷</span>
+          <span className="app-header__mark" aria-hidden="true">
+            <span className="app-header__mark-dot" />
+          </span>
         )}
         <div className="app-header__brand">
           <h1 className="app-header__title">{title}</h1>
-          {!onBack && <span className="app-header__tagline">студия растяжки</span>}
+          {!onBack && <span className="app-header__tagline">мой кабинет</span>}
         </div>
       </div>
       {showCabinetButton && onCabinetClick && (

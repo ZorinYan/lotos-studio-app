@@ -1,3 +1,4 @@
+import { Icon24Cancel } from '@vkontakte/icons'
 import { useRef, useState } from 'react'
 import { cancelRecord, fetchRescheduleSlots } from '../../api/records'
 import { ApiError } from '../../api/client'
@@ -37,15 +38,21 @@ export function RecordModal({
   const attendance = parseAttendance(record.attendance)
   const canCancel = record.canCancel
 
-  const handleClose = () => {
-    if (cancelling || rescheduleLoading) return
+  const finishClose = () => {
     if (mode === 'success') {
       onCancelled()
     }
     onClose()
   }
 
-  useModalOverlay(handleClose, sheetRef)
+  const requestClose = useModalOverlay(finishClose, sheetRef)
+
+  const onClosePointerDown = (event: React.PointerEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (cancelling || rescheduleLoading) return
+    requestClose()
+  }
 
   const handleCancel = async () => {
     setCancelling(true)
@@ -94,19 +101,23 @@ export function RecordModal({
         type="button"
         className="record-modal__backdrop"
         aria-label="Закрыть"
-        onClick={handleClose}
         disabled={cancelling || rescheduleLoading}
+        onPointerDown={onClosePointerDown}
       />
-      <div ref={sheetRef} className="record-modal__sheet lotos-modal__sheet lotos-card">
-        <div className="record-modal__handle" aria-hidden="true" />
+      <div
+        ref={sheetRef}
+        className="record-modal__sheet lotos-modal__sheet lotos-card"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="record-modal__handle" data-sheet-handle aria-hidden="true" />
         <button
           type="button"
           className="record-modal__close"
-          onClick={handleClose}
+          onPointerDown={onClosePointerDown}
           aria-label="Закрыть"
           disabled={cancelling || rescheduleLoading}
         >
-          ×
+          <Icon24Cancel />
         </button>
 
         {mode === 'success' && result ? (
@@ -132,7 +143,7 @@ export function RecordModal({
             <button
               type="button"
               className="lotos-btn lotos-btn--primary lotos-btn--stretched"
-              onClick={handleClose}
+              onPointerDown={onClosePointerDown}
             >
               Понятно
             </button>
@@ -222,20 +233,20 @@ export function RecordModal({
                   </section>
                 )}
 
-                <div className="record-modal__actions record-modal__actions--stacked">
-                  {canCancel && record.startsAt && record.endsAt && (
-                    <AddToCalendarButton
-                      stretched
-                      event={{
-                        title: record.service,
-                        startsAt: record.startsAt,
-                        endsAt: record.endsAt,
-                        trainer: record.staff,
-                        studioName,
-                      }}
-                    />
-                  )}
-                  {canCancel && (
+                {canCancel && (
+                  <div className="record-modal__actions record-modal__actions--stacked">
+                    {record.startsAt && record.endsAt && (
+                      <AddToCalendarButton
+                        stretched
+                        event={{
+                          title: record.service,
+                          startsAt: record.startsAt,
+                          endsAt: record.endsAt,
+                          trainer: record.staff,
+                          studioName,
+                        }}
+                      />
+                    )}
                     <button
                       type="button"
                       className="lotos-btn lotos-btn--primary lotos-btn--stretched"
@@ -244,8 +255,6 @@ export function RecordModal({
                     >
                       {rescheduleLoading ? 'Ищем слоты…' : 'Перенести'}
                     </button>
-                  )}
-                  {canCancel && (
                     <button
                       type="button"
                       className="lotos-btn lotos-btn--danger lotos-btn--stretched"
@@ -253,15 +262,8 @@ export function RecordModal({
                     >
                       Отменить запись
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className={`lotos-btn lotos-btn--${canCancel ? 'secondary' : 'primary'} lotos-btn--stretched`}
-                    onClick={handleClose}
-                  >
-                    Закрыть
-                  </button>
-                </div>
+                  </div>
+                )}
               </>
             )}
           </>

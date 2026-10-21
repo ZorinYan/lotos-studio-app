@@ -3,6 +3,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { fetchAbonements } from '../api/abonement'
 import { fetchCabinet } from '../api/cabinet'
 import { ApiError } from '../api/client'
+import {
+  cabinetCacheKey,
+  getPageCache,
+  invalidateUserPageCaches,
+  setPageCache,
+} from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { AbonementCard } from '../components/ui/AbonementCard'
 import { AbonementModal } from '../components/ui/AbonementModal'
@@ -27,16 +33,30 @@ type CabinetPageProps = {
 }
 
 export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: CabinetPageProps) {
-  const [data, setData] = useState<CabinetData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const cacheKey = cabinetCacheKey(vkUserId)
+  const cached = getPageCache<CabinetData>(cacheKey)
+
+  const [data, setData] = useState<CabinetData | null>(cached)
+  const [loading, setLoading] = useState(!cached)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedAbonement, setSelectedAbonement] = useState<CabinetAbonement | null>(null)
   const [selectedRecord, setSelectedRecord] = useState<UserRecord | null>(null)
 
   const load = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true)
-    else setLoading(true)
+    if (!isRefresh) {
+      const hit = getPageCache<CabinetData>(cacheKey)
+      if (hit) {
+        setData(hit)
+        setLoading(false)
+        setError(null)
+        return
+      }
+      setLoading(true)
+    } else {
+      setRefreshing(true)
+      invalidateUserPageCaches(vkUserId)
+    }
     setError(null)
 
     try {
@@ -54,6 +74,7 @@ export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: Cab
           }
         }
         setData(cabinet)
+        setPageCache(cacheKey, cabinet)
       } else {
         setError(
           cabinetResult.reason instanceof ApiError
@@ -67,7 +88,7 @@ export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: Cab
       setLoading(false)
       setRefreshing(false)
     }
-  }, [vkUserId])
+  }, [cacheKey, vkUserId])
 
   useEffect(() => {
     void load()
@@ -117,8 +138,8 @@ export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: Cab
         <section className="cabinet-hero">
           <div className="cabinet-hero__glow" aria-hidden="true" />
           <div className="cabinet-hero__inner">
-            <div className="cabinet-hero__avatar">
-              <span aria-hidden="true">🪷</span>
+            <div className="cabinet-hero__avatar" aria-hidden="true">
+              {(profile.name.trim().charAt(0) || 'Л').toUpperCase()}
             </div>
             <div className="cabinet-hero__text">
               <p className="cabinet-hero__eyebrow">Личный кабинет</p>

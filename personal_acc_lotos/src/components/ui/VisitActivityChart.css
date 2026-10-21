@@ -31,7 +31,7 @@
   font-size: var(--lotos-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }
 
 .visit-activity__title {
@@ -103,7 +103,7 @@
 }
 
 .visit-activity__bar--filled {
-  background: linear-gradient(180deg, var(--lotos-rose-light) 0%, var(--lotos-plum) 100%);
+  background: linear-gradient(180deg, var(--lotos-orchid-soft) 0%, var(--lotos-plum) 100%);
   box-shadow: 0 8px 18px rgba(74, 44, 61, 0.16);
 }
 

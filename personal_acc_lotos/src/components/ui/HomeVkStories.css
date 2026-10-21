@@ -47,7 +47,7 @@
   height: 68px;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(135deg, var(--lotos-plum), var(--lotos-rose));
+  background: linear-gradient(135deg, var(--lotos-plum), var(--lotos-orchid));
 }
 
 .home-vk-stories__preview {

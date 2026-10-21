@@ -151,10 +151,10 @@
 }
 
 .abonement-card__expiry--muted {
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }
 
 .abonement-card__arrow {
   font-size: 18px;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }

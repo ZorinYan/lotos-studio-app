@@ -13,9 +13,9 @@
   height: 8px;
   margin-top: 7px;
   border-radius: 50%;
-  background: var(--lotos-rose);
+  background: var(--lotos-orchid);
   flex-shrink: 0;
-  box-shadow: 0 0 0 3px var(--lotos-rose-light);
+  box-shadow: 0 0 0 3px var(--lotos-orchid-soft);
 }
 
 .visit-row__head {

@@ -257,7 +257,19 @@ def get_password_hash_for_phone(vk_user_id: int, phone: str) -> str | None:
     return str(value) if value else None
 
 
-def upsert_verified_user(vk_user_id: int, phone: str, client_name: str) -> None:
+def upsert_verified_user(
+    vk_user_id: int,
+    phone: str,
+    client_name: str,
+    *,
+    allow_reclaim: bool = False,
+) -> None:
+    """Привязывает телефон к vk_user_id после подтверждения (OTP).
+
+    allow_reclaim=True — после OTP можно перенести номер с другого VK
+    (смена аккаунта / сброс пароля). Старый password_hash не переносится.
+    """
+
     def mutate(cur):
         cur.execute(
             """
@@ -268,17 +280,25 @@ def upsert_verified_user(vk_user_id: int, phone: str, client_name: str) -> None:
             """,
             (phone, vk_user_id),
         )
-        if cur.fetchone():
-            raise RuntimeError("???? ????? ??? ???????? ? ??????? ????????.")
+        other = cur.fetchone()
+        if other:
+            if not allow_reclaim:
+                raise RuntimeError(
+                    "Этот номер уже привязан к другому аккаунту VK. "
+                    "Войдите с того аккаунта или сбросьте пароль по коду из сообщения."
+                )
+            cur.execute("DELETE FROM users WHERE vk_user_id = %s", (int(other["vk_user_id"]),))
 
+        # После OTP пароль сбрасываем — пользователь задаёт его заново.
         cur.execute(
             """
-            INSERT INTO users (vk_user_id, phone, client_name, logged_in)
-            VALUES (%s, %s, %s, FALSE)
+            INSERT INTO users (vk_user_id, phone, client_name, logged_in, password_hash)
+            VALUES (%s, %s, %s, FALSE, NULL)
             ON CONFLICT (vk_user_id) DO UPDATE SET
               phone = EXCLUDED.phone,
               client_name = EXCLUDED.client_name,
-              logged_in = FALSE
+              logged_in = FALSE,
+              password_hash = NULL
             """,
             (vk_user_id, phone, client_name),
         )

@@ -5,6 +5,12 @@ import { fetchHome } from '../api/home'
 import { fetchRebookSlots } from '../api/schedule'
 import { EMPTY_STUDIO_FEED, fetchStudioFeed } from '../api/studio'
 import { ApiError } from '../api/client'
+import {
+  getPageCache,
+  homeCacheKey,
+  invalidateUserPageCaches,
+  setPageCache,
+} from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { FirstVisitTips } from '../components/ui/FirstVisitTips'
 import { HomeAbonementWidget } from '../components/ui/HomeAbonementWidget'
@@ -25,6 +31,7 @@ import type { CabinetAbonement } from '../types/cabinet'
 import type { RebookData } from '../types/schedule'
 import type { StudioFeed } from '../types/studio'
 import { buildStudioRouteUrl } from '../utils/studioRoute'
+import { buildHomeStatusLine } from '../utils/homeStatus'
 import './HomePage.css'
 
 function isInactiveAbonementStatus(status: string): boolean {
@@ -54,6 +61,16 @@ function resolveHomeAbonement(
   )
 }
 
+/** Критичные подсказки — остальное уже отражено в hero/фокусе */
+function criticalHints(hints: HomeHint[]): HomeHint[] {
+  return hints.filter((hint) => hint.type === 'low_balance' || hint.type === 'expiring')
+}
+
+type HomeSnapshot = {
+  homeData: HomeData
+  studioFeed: StudioFeed | null
+}
+
 type HomePageProps = {
   vkUserId: number
   clientName: string | null
@@ -77,9 +94,12 @@ export function HomePage({
   onOpenSchedule,
   onOpenSettings,
 }: HomePageProps) {
-  const [homeData, setHomeData] = useState<HomeData | null>(null)
-  const [studioFeed, setStudioFeed] = useState<StudioFeed | null>(null)
-  const [loading, setLoading] = useState(true)
+  const cacheKey = homeCacheKey(vkUserId)
+  const cachedHome = getPageCache<HomeSnapshot>(cacheKey)
+
+  const [homeData, setHomeData] = useState<HomeData | null>(cachedHome?.homeData ?? null)
+  const [studioFeed, setStudioFeed] = useState<StudioFeed | null>(cachedHome?.studioFeed ?? null)
+  const [loading, setLoading] = useState(!cachedHome)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -88,8 +108,20 @@ export function HomePage({
   const [contactTopic, setContactTopic] = useState<StudioContactTopic | null>(null)
 
   const load = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true)
-    else setLoading(true)
+    if (!isRefresh) {
+      const cached = getPageCache<HomeSnapshot>(cacheKey)
+      if (cached) {
+        setHomeData(cached.homeData)
+        setStudioFeed(cached.studioFeed)
+        setLoading(false)
+        setError(null)
+        return
+      }
+      setLoading(true)
+    } else {
+      setRefreshing(true)
+      invalidateUserPageCaches(vkUserId)
+    }
     setError(null)
 
     const [homeResult, feedResult, abonementResult] = await Promise.allSettled([
@@ -103,12 +135,14 @@ export function HomePage({
       abonementsData = abonementResult.value
     }
 
+    let nextHome: HomeData | null = null
     if (homeResult.status === 'fulfilled') {
       const home = homeResult.value
-      setHomeData({
+      nextHome = {
         ...home,
         abonement: resolveHomeAbonement(home, abonementsData),
-      })
+      }
+      setHomeData(nextHome)
     } else {
       setHomeData(null)
       const reason = homeResult.reason
@@ -117,21 +151,23 @@ export function HomePage({
       setError(message)
     }
 
-    if (feedResult.status === 'fulfilled') {
-      setStudioFeed(feedResult.value)
-    } else {
-      setStudioFeed(null)
+    const nextFeed =
+      feedResult.status === 'fulfilled' ? feedResult.value : null
+    setStudioFeed(nextFeed)
+
+    if (nextHome) {
+      setPageCache(cacheKey, { homeData: nextHome, studioFeed: nextFeed })
     }
 
     setLoading(false)
     setRefreshing(false)
-  }, [vkUserId])
+  }, [cacheKey, vkUserId])
 
   useEffect(() => {
     void load()
   }, [load])
 
-  const handleBookAgain = async () => {
+  const handleBookAgain = useCallback(async () => {
     setRebookLoading(true)
     setError(null)
     try {
@@ -142,7 +178,7 @@ export function HomePage({
     } finally {
       setRebookLoading(false)
     }
-  }
+  }, [vkUserId])
 
   const contactContext = useMemo(
     () => ({
@@ -155,7 +191,7 @@ export function HomePage({
   )
 
   const handleHintAction = useCallback(
-    (action: HomeHintAction, _hint: HomeHint) => {
+    (action: HomeHintAction) => {
       if (action === 'schedule') {
         onOpenSchedule()
         return
@@ -176,9 +212,8 @@ export function HomePage({
   )
 
   const firstName = clientName?.split(' ')[0]
-  const greeting = firstName
-    ? `${firstName}, добро пожаловать`
-    : 'Добро пожаловать'
+  const greeting = firstName ? firstName : 'Здравствуйте'
+  const statusLine = useMemo(() => buildHomeStatusLine(homeData), [homeData])
   const displayStudio = homeData?.studioName ?? studioName
   const studioFeedData = studioFeed ?? EMPTY_STUDIO_FEED
   const storiesGroupUrl =
@@ -189,6 +224,12 @@ export function HomePage({
     [studioFeedData.place],
   )
 
+  const alerts = criticalHints(homeData?.alerts ?? [])
+  const hasNextRecord = Boolean(homeData?.nextRecord)
+  const hasRhythm = Boolean(homeData?.rhythmPlan)
+  const hasRebook =
+    Boolean(homeData?.rebook?.available && homeData.rebook.prefs) && !hasRhythm
+
   return (
     <div className="home-page">
       <AppHeader showCabinetButton={false} />
@@ -196,83 +237,104 @@ export function HomePage({
       <PullToRefresh onRefresh={() => load(true)} refreshing={refreshing}>
         <main className="home-page__content">
           <section className="home-hero lotos-reveal">
-            <div className="home-hero__orb" aria-hidden="true" />
-            <p className="home-hero__eyebrow">Lotos Studio</p>
+            <div className="home-hero__atmosphere" aria-hidden="true" />
+            <p className="home-hero__eyebrow lotos-kicker">Мой Lotos</p>
             <h2 className="home-hero__greeting">{greeting}</h2>
-            {phoneDisplay && (
-              <span className="home-hero__badge">{phoneDisplay}</span>
-            )}
+            <p className="home-hero__lead">{loading ? 'Загружаем ваш статус…' : statusLine}</p>
+            <div className="home-hero__actions">
+              <button
+                type="button"
+                className="lotos-btn lotos-btn--secondary"
+                onClick={onOpenSchedule}
+              >
+                Расписание
+              </button>
+            </div>
           </section>
 
           {loading ? (
             <HomePageSkeleton />
           ) : (
-            <RevealStack>
-              <SmartHintsBanner
-                hints={homeData?.alerts ?? []}
-                onAction={handleHintAction}
-              />
-
+            <RevealStack className="home-page__stack">
               {homeData?.isFirstVisit && (
                 <FirstVisitTips onOpenHelp={onOpenSettings} />
               )}
 
+              {/* Один фокусный блок */}
+              <div className="home-focus">
+                {hasNextRecord && homeData?.nextRecord ? (
+                  <HomeNextRecordWidget
+                    record={homeData.nextRecord}
+                    studioName={displayStudio}
+                    routeUrl={routeUrl}
+                    onOpenRecords={onOpenRecords}
+                  />
+                ) : hasRhythm && homeData?.rhythmPlan ? (
+                  <HomeRhythmPlan
+                    plan={homeData.rhythmPlan}
+                    loading={rebookLoading}
+                    onBook={() => void handleBookAgain()}
+                  />
+                ) : hasRebook && homeData?.rebook?.prefs ? (
+                  <section className="home-rebook lotos-card">
+                    <div className="home-rebook__body">
+                      <p className="home-rebook__eyebrow">Быстрая запись</p>
+                      <h3 className="home-rebook__title">Записаться снова</h3>
+                      <p className="home-rebook__text">
+                        {homeData.rebook.prefs.serviceTitle}
+                        {' · '}
+                        {homeData.rebook.prefs.staffName}
+                        {homeData.rebook.slotsCount
+                          ? ` · ${homeData.rebook.slotsCount} свободных слотов`
+                          : ''}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="lotos-btn lotos-btn--primary home-rebook__btn"
+                      disabled={rebookLoading}
+                      onClick={() => void handleBookAgain()}
+                    >
+                      {rebookLoading ? 'Ищем…' : 'Выбрать время'}
+                    </button>
+                  </section>
+                ) : (
+                  <section className="home-focus-empty lotos-card">
+                    <p className="home-focus-empty__eyebrow">Дальше</p>
+                    <h3 className="home-focus-empty__title">Выберите занятие</h3>
+                    <p className="home-focus-empty__text">
+                      Откройте расписание и запишитесь в пару касаний.
+                    </p>
+                    <button
+                      type="button"
+                      className="lotos-btn lotos-btn--primary lotos-btn--stretched"
+                      onClick={onOpenSchedule}
+                    >
+                      Смотреть расписание
+                    </button>
+                  </section>
+                )}
+              </div>
+
               <HomeAbonementWidget
                 abonement={homeData?.abonement ?? null}
                 onOpenCabinet={onOpenCabinet}
+                compact
               />
 
-              {homeData?.nextRecord && (
-                <HomeNextRecordWidget
-                  record={homeData.nextRecord}
-                  studioName={displayStudio}
-                  routeUrl={routeUrl}
-                  onOpenRecords={onOpenRecords}
+              {alerts.length > 0 && (
+                <SmartHintsBanner hints={alerts} onAction={handleHintAction} />
+              )}
+
+              <section className="home-page__studio" aria-label="Студия">
+                <HomeVkStories
+                  stories={studioFeedData.stories}
+                  storiesAvailable={studioFeedData.storiesAvailable || Boolean(vkGroupId)}
+                  groupUrl={storiesGroupUrl}
                 />
-              )}
-
-              {homeData?.rhythmPlan && (
-                <HomeRhythmPlan
-                  plan={homeData.rhythmPlan}
-                  loading={rebookLoading}
-                  onBook={() => void handleBookAgain()}
-                />
-              )}
-
-              {homeData?.rebook?.available && homeData.rebook.prefs && !homeData?.rhythmPlan && (
-                <section className="home-rebook lotos-card">
-                  <div className="home-rebook__body">
-                    <p className="home-rebook__eyebrow">Быстрая запись</p>
-                    <h3 className="home-rebook__title">Записаться снова</h3>
-                    <p className="home-rebook__text">
-                      {homeData.rebook.prefs.serviceTitle} · {homeData.rebook.prefs.staffName}
-                      {homeData.rebook.slotsCount
-                        ? ` · ${homeData.rebook.slotsCount} свободных слотов`
-                        : ''}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="lotos-btn lotos-btn--primary home-rebook__btn"
-                    disabled={rebookLoading}
-                    onClick={() => void handleBookAgain()}
-                  >
-                    {rebookLoading ? 'Ищем…' : 'Выбрать время'}
-                  </button>
-                </section>
-              )}
-            </RevealStack>
-          )}
-
-          {!loading && (
-            <RevealStack className="home-page__feed">
-              <HomeVkStories
-                stories={studioFeedData.stories}
-                storiesAvailable={studioFeedData.storiesAvailable || Boolean(vkGroupId)}
-                groupUrl={storiesGroupUrl}
-              />
-              <HomeVkPosts posts={studioFeedData.posts} />
-              <HomeStudioPlace place={studioFeedData.place} />
+                <HomeVkPosts posts={studioFeedData.posts} limit={1} />
+                <HomeStudioPlace place={studioFeedData.place} />
+              </section>
             </RevealStack>
           )}
         </main>

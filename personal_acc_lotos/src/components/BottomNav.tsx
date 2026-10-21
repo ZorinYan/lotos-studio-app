@@ -5,6 +5,7 @@ import {
   Icon24Settings,
   Icon24UserCircleOutline,
 } from '@vkontakte/icons'
+import type { CSSProperties } from 'react'
 import './BottomNav.css'
 
 export type AppTab = 'home' | 'schedule' | 'cabinet' | 'records' | 'settings'
@@ -51,7 +52,7 @@ export function BottomNav({ active, onSelect, tabs }: BottomNavProps) {
     <nav
       className="bottom-nav"
       aria-label="Основное меню"
-      style={{ ['--tabs-count' as any]: visibleTabs.length }}
+      style={{ ['--tabs-count']: visibleTabs.length } as CSSProperties}
     >
       {visibleTabs.map(({ id, label }) => {
         const isActive = active === id

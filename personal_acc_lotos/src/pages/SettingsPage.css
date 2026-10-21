@@ -1,6 +1,6 @@
 .settings-page {
   min-height: 100vh;
-  background: var(--lotos-bg);
+  background: transparent;
 }
 
 .settings-page__content {
@@ -27,8 +27,10 @@
 
 .settings-section__title {
   margin: 0 0 8px;
-  font-size: var(--lotos-body);
-  font-weight: 700;
+  font-family: var(--lotos-font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--lotos-text);
 }
 
@@ -53,9 +55,9 @@
 
 .settings-chips__item {
   border: 1px solid var(--lotos-border);
-  border-radius: var(--lotos-radius-pill);
+  border-radius: var(--lotos-radius-sm);
   padding: 8px 14px;
-  background: var(--lotos-blush);
+  background: var(--lotos-surface);
   color: var(--lotos-text);
   font-size: var(--lotos-body-sm);
   font-weight: 600;
@@ -63,9 +65,9 @@
 }
 
 .settings-chips__item--active {
-  border-color: var(--lotos-plum);
-  background: var(--lotos-chip-active-bg);
-  color: var(--lotos-plum);
+  border-color: transparent;
+  background: var(--lotos-ink);
+  color: var(--lotos-text-on-plum);
 }
 
 .settings-chips__item:disabled {

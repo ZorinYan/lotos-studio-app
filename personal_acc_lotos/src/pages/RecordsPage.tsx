@@ -2,6 +2,12 @@ import { Snackbar } from '@vkontakte/vkui'
 import { useCallback, useEffect, useState } from 'react'
 import { fetchRecords } from '../api/records'
 import { ApiError } from '../api/client'
+import {
+  getPageCache,
+  invalidateUserPageCaches,
+  recordsCacheKey,
+  setPageCache,
+} from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { RecordsPageSkeleton } from '../components/ui/skeletons/PageSkeletons'
@@ -24,21 +30,36 @@ const FILTERS: { id: RecordFilter; label: string }[] = [
 
 export function RecordsPage({ vkUserId, studioName, onBack }: RecordsPageProps) {
   const [filter, setFilter] = useState<RecordFilter>('all')
-  const [data, setData] = useState<RecordsData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const initialCache = getPageCache<RecordsData>(recordsCacheKey(vkUserId, 'all'))
+  const [data, setData] = useState<RecordsData | null>(initialCache)
+  const [loading, setLoading] = useState(!initialCache)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedRecord, setSelectedRecord] = useState<UserRecord | null>(null)
 
   const load = useCallback(async (nextFilter: RecordFilter, isRefresh = false) => {
-    if (isRefresh) setRefreshing(true)
-    else setLoading(true)
+    const key = recordsCacheKey(vkUserId, nextFilter)
+    if (!isRefresh) {
+      const hit = getPageCache<RecordsData>(key)
+      if (hit) {
+        setData(hit)
+        setFilter(hit.filter)
+        setLoading(false)
+        setError(null)
+        return
+      }
+      setLoading(true)
+    } else {
+      setRefreshing(true)
+      invalidateUserPageCaches(vkUserId)
+    }
     setError(null)
 
     try {
       const records = await fetchRecords(vkUserId, nextFilter, isRefresh)
       setData(records)
       setFilter(records.filter)
+      setPageCache(key, records)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось загрузить записи')
     } finally {
@@ -68,7 +89,7 @@ export function RecordsPage({ vkUserId, studioName, onBack }: RecordsPageProps) 
       >
       <div className="records-page__content">
         <section className="records-hero">
-          <p className="records-hero__eyebrow">Lotos Studio</p>
+          <p className="records-hero__eyebrow">Мои занятия</p>
           <h2 className="records-hero__title">Мои записи</h2>
           {data && (
             <p className="records-hero__subtitle">

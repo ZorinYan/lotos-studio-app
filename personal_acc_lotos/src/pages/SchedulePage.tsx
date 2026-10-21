@@ -2,6 +2,12 @@ import { Snackbar } from '@vkontakte/vkui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchSchedule, fetchScheduleFilters } from '../api/schedule'
 import { ApiError } from '../api/client'
+import {
+  getPageCache,
+  invalidateUserPageCaches,
+  scheduleCacheKey,
+  setPageCache,
+} from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { ScheduleClassCard } from '../components/ui/ScheduleClassCard'
@@ -34,30 +40,51 @@ export function SchedulePage({
   onBack,
   onAuthenticated,
 }: SchedulePageProps) {
-  const [selectedDate, setSelectedDate] = useState(localTodayIso)
-  const [data, setData] = useState<ScheduleData | null>(null)
-  const [filterOptions, setFilterOptions] = useState<ScheduleFilterOptions | null>(null)
+  const initialDate = localTodayIso()
+  const initialSchedule = getPageCache<ScheduleData>(scheduleCacheKey(initialDate))
+  const initialFilters = getPageCache<ScheduleFilterOptions>('schedule-filters')
+
+  const [selectedDate, setSelectedDate] = useState(initialDate)
+  const [data, setData] = useState<ScheduleData | null>(initialSchedule)
+  const [filterOptions, setFilterOptions] = useState<ScheduleFilterOptions | null>(initialFilters)
   const [trainerId, setTrainerId] = useState<number | null>(null)
   const [serviceKey, setServiceKey] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialSchedule)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedClass, setSelectedClass] = useState<ScheduleClass | null>(null)
 
   const load = useCallback(async (date: string, isRefresh = false) => {
-    if (isRefresh) setRefreshing(true)
-    else setLoading(true)
+    const key = scheduleCacheKey(date)
+    if (!isRefresh) {
+      const hit = getPageCache<ScheduleData>(key)
+      if (hit) {
+        setData(hit)
+        setSelectedDate(hit.date)
+        setLoading(false)
+        setError(null)
+        return
+      }
+      setLoading(true)
+    } else {
+      setRefreshing(true)
+      invalidateUserPageCaches(vkUserId)
+    }
     setError(null)
 
     try {
       const [schedule, filters] = await Promise.all([
         fetchSchedule(date, isRefresh),
-        isRefresh ? fetchScheduleFilters(true) : Promise.resolve(null),
+        isRefresh || !getPageCache('schedule-filters')
+          ? fetchScheduleFilters(isRefresh)
+          : Promise.resolve(null),
       ])
       setData(schedule)
       setSelectedDate(schedule.date)
+      setPageCache(scheduleCacheKey(schedule.date), schedule)
       if (filters) {
         setFilterOptions(filters)
+        setPageCache('schedule-filters', filters)
       }
     } catch (err) {
       const message =
@@ -74,15 +101,19 @@ export function SchedulePage({
       setLoading(false)
       setRefreshing(false)
     }
-  }, [])
+  }, [vkUserId])
 
   useEffect(() => {
     void load(selectedDate)
   }, [load, selectedDate])
 
   useEffect(() => {
+    if (getPageCache('schedule-filters')) return
     void fetchScheduleFilters()
-      .then(setFilterOptions)
+      .then((filters) => {
+        setFilterOptions(filters)
+        setPageCache('schedule-filters', filters)
+      })
       .catch(() => setFilterOptions(null))
   }, [])
 
@@ -128,7 +159,7 @@ export function SchedulePage({
       >
       <div className="schedule-page__content">
         <section className="schedule-hero">
-          <p className="schedule-hero__eyebrow">Lotos Studio</p>
+          <p className="schedule-hero__eyebrow">Расписание</p>
           <h2 className="schedule-hero__title">{dayLabel}</h2>
           {data?.dateLabel && (
             <p className="schedule-hero__subtitle">{data.dateLabel}</p>

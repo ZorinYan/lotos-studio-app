@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import './PullToRefresh.css'
 
 type PullToRefreshProps = {
@@ -8,8 +8,39 @@ type PullToRefreshProps = {
   children: ReactNode
 }
 
-const THRESHOLD = 72
-const MAX_PULL = 96
+const THRESHOLD = 64
+const MAX_PULL = 112
+const REFRESH_HOLD = 52
+
+function rubberBand(delta: number): number {
+  if (delta <= 0) return 0
+  // Сопротивление растёт с дистанцией — мягкий «резиновый» ход.
+  const damped = delta * 0.42
+  return MAX_PULL * (1 - Math.exp(-damped / (MAX_PULL * 0.72)))
+}
+
+function findScrollParent(node: HTMLElement | null): HTMLElement | Window {
+  let current = node
+  while (current && current !== document.body) {
+    const style = window.getComputedStyle(current)
+    const overflowY = style.overflowY
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay')
+      && current.scrollHeight > current.clientHeight + 1
+    ) {
+      return current
+    }
+    current = current.parentElement
+  }
+  return window
+}
+
+function getScrollTop(target: HTMLElement | Window): number {
+  if (target === window) {
+    return window.scrollY || document.documentElement.scrollTop || 0
+  }
+  return (target as HTMLElement).scrollTop
+}
 
 export function PullToRefresh({
   onRefresh,
@@ -17,98 +48,195 @@ export function PullToRefresh({
   disabled = false,
   children,
 }: PullToRefreshProps) {
-  const [pullDistance, setPullDistance] = useState(0)
-  const startYRef = useRef<number | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const indicatorRef = useRef<HTMLDivElement>(null)
+  const spinnerRef = useRef<HTMLSpanElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
+
+  const startYRef = useRef(0)
   const pullingRef = useRef(false)
-  const busyRef = useRef(false)
+  const armedRef = useRef(false)
+  const distanceRef = useRef(0)
+  const refreshingRef = useRef(refreshing)
+  const disabledRef = useRef(disabled)
+  const onRefreshRef = useRef(onRefresh)
+  const rafRef = useRef(0)
 
   useEffect(() => {
-    busyRef.current = refreshing
+    refreshingRef.current = refreshing
+    disabledRef.current = disabled
+    onRefreshRef.current = onRefresh
+  }, [disabled, onRefresh, refreshing])
+
+  useEffect(() => {
+    const track = trackRef.current
+    const indicator = indicatorRef.current
+    if (!track || !indicator) return
+
+    if (refreshing) {
+      distanceRef.current = REFRESH_HOLD
+      track.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)'
+      indicator.style.transition = 'opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)'
+      track.style.transform = `translate3d(0, ${REFRESH_HOLD}px, 0)`
+      indicator.style.opacity = '1'
+      indicator.style.transform = 'translate3d(-50%, 0, 0) scale(1)'
+      if (labelRef.current) labelRef.current.textContent = 'Обновляем…'
+      if (spinnerRef.current) {
+        spinnerRef.current.style.transform = ''
+        spinnerRef.current.classList.add('pull-to-refresh__spinner--spin')
+      }
+    } else if (!pullingRef.current) {
+      distanceRef.current = 0
+      track.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
+      indicator.style.transition = 'opacity 0.28s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
+      track.style.transform = 'translate3d(0, 0, 0)'
+      indicator.style.opacity = '0'
+      indicator.style.transform = 'translate3d(-50%, -8px, 0) scale(0.86)'
+      if (spinnerRef.current) {
+        spinnerRef.current.classList.remove('pull-to-refresh__spinner--spin')
+      }
+    }
   }, [refreshing])
 
-  const reset = useCallback(() => {
-    startYRef.current = null
-    pullingRef.current = false
-    setPullDistance(0)
-  }, [])
-
-  const handleTouchStart = useCallback((event: TouchEvent) => {
-    if (disabled || busyRef.current) return
-    if (window.scrollY > 4) return
-    startYRef.current = event.touches[0]?.clientY ?? null
-    pullingRef.current = true
-  }, [disabled])
-
-  const handleTouchMove = useCallback((event: TouchEvent) => {
-    if (!pullingRef.current || startYRef.current == null || disabled || busyRef.current) return
-
-    const currentY = event.touches[0]?.clientY ?? startYRef.current
-    const delta = currentY - startYRef.current
-
-    if (delta <= 0) {
-      setPullDistance(0)
-      return
-    }
-
-    if (window.scrollY > 4) {
-      reset()
-      return
-    }
-
-    event.preventDefault()
-    setPullDistance(Math.min(delta * 0.45, MAX_PULL))
-  }, [disabled, reset])
-
-  const handleTouchEnd = useCallback(() => {
-    if (!pullingRef.current || disabled || busyRef.current) {
-      reset()
-      return
-    }
-
-    const shouldRefresh = pullDistance >= THRESHOLD
-    reset()
-
-    if (shouldRefresh) {
-      void onRefresh()
-    }
-  }, [disabled, onRefresh, pullDistance, reset])
-
   useEffect(() => {
-    const opts: AddEventListenerOptions = { passive: false }
-    document.addEventListener('touchstart', handleTouchStart, opts)
-    document.addEventListener('touchmove', handleTouchMove, opts)
-    document.addEventListener('touchend', handleTouchEnd)
-    document.addEventListener('touchcancel', handleTouchEnd)
+    const root = rootRef.current
+    if (!root) return
+
+    const paint = (distance: number, withTransition: boolean) => {
+      const track = trackRef.current
+      const indicator = indicatorRef.current
+      const spinner = spinnerRef.current
+      const label = labelRef.current
+      if (!track || !indicator) return
+
+      const progress = Math.min(distance / THRESHOLD, 1)
+      track.style.transition = withTransition
+        ? 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
+        : 'none'
+      indicator.style.transition = withTransition
+        ? 'opacity 0.28s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
+        : 'none'
+      track.style.transform = `translate3d(0, ${distance}px, 0)`
+      indicator.style.opacity = String(Math.min(progress * 1.15, 1))
+      indicator.style.transform = `translate3d(-50%, 0, 0) scale(${0.86 + progress * 0.14})`
+
+      if (spinner) {
+        spinner.style.transform = `rotate(${progress * 300}deg)`
+        spinner.classList.toggle('pull-to-refresh__spinner--ready', progress >= 1)
+      }
+      if (label) {
+        label.textContent = progress >= 1 ? 'Отпустите' : 'Потяните'
+      }
+    }
+
+    const settle = (to: number) => {
+      distanceRef.current = to
+      paint(to, true)
+    }
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (disabledRef.current || refreshingRef.current) return
+      if (event.touches.length !== 1) return
+
+      const scrollParent = findScrollParent(event.target as HTMLElement | null)
+      if (getScrollTop(scrollParent) > 1) {
+        armedRef.current = false
+        pullingRef.current = false
+        return
+      }
+
+      startYRef.current = event.touches[0].clientY
+      armedRef.current = true
+      pullingRef.current = false
+      distanceRef.current = 0
+    }
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!armedRef.current || disabledRef.current || refreshingRef.current) return
+      if (event.touches.length !== 1) return
+
+      const currentY = event.touches[0].clientY
+      const rawDelta = currentY - startYRef.current
+
+      if (!pullingRef.current) {
+        if (rawDelta < 8) return
+        const scrollParent = findScrollParent(event.target as HTMLElement | null)
+        if (getScrollTop(scrollParent) > 1) {
+          armedRef.current = false
+          return
+        }
+        pullingRef.current = true
+      }
+
+      if (rawDelta <= 0) {
+        if (distanceRef.current > 0) {
+          distanceRef.current = 0
+          paint(0, false)
+        }
+        return
+      }
+
+      event.preventDefault()
+      const next = rubberBand(rawDelta)
+      distanceRef.current = next
+
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = requestAnimationFrame(() => paint(next, false))
+    }
+
+    const onTouchEnd = () => {
+      if (!armedRef.current) return
+      armedRef.current = false
+
+      const wasPulling = pullingRef.current
+      const distance = distanceRef.current
+      pullingRef.current = false
+      cancelAnimationFrame(rafRef.current)
+
+      if (!wasPulling || disabledRef.current || refreshingRef.current) {
+        settle(0)
+        return
+      }
+
+      if (distance >= THRESHOLD) {
+        settle(REFRESH_HOLD)
+        if (spinnerRef.current) {
+          spinnerRef.current.classList.add('pull-to-refresh__spinner--spin')
+        }
+        if (labelRef.current) labelRef.current.textContent = 'Обновляем…'
+        void onRefreshRef.current()
+        return
+      }
+
+      settle(0)
+    }
+
+    root.addEventListener('touchstart', onTouchStart, { passive: true })
+    root.addEventListener('touchmove', onTouchMove, { passive: false })
+    root.addEventListener('touchend', onTouchEnd)
+    root.addEventListener('touchcancel', onTouchEnd)
 
     return () => {
-      document.removeEventListener('touchstart', handleTouchStart)
-      document.removeEventListener('touchmove', handleTouchMove)
-      document.removeEventListener('touchend', handleTouchEnd)
-      document.removeEventListener('touchcancel', handleTouchEnd)
+      cancelAnimationFrame(rafRef.current)
+      root.removeEventListener('touchstart', onTouchStart)
+      root.removeEventListener('touchmove', onTouchMove)
+      root.removeEventListener('touchend', onTouchEnd)
+      root.removeEventListener('touchcancel', onTouchEnd)
     }
-  }, [handleTouchEnd, handleTouchMove, handleTouchStart])
-
-  const progress = Math.min(pullDistance / THRESHOLD, 1)
-  const visible = pullDistance > 0 || refreshing
+  }, [])
 
   return (
-    <div className="pull-to-refresh">
-      <div
-        className={`pull-to-refresh__indicator${visible ? ' pull-to-refresh__indicator--visible' : ''}${
-          refreshing ? ' pull-to-refresh__indicator--refreshing' : ''
-        }`}
-        style={{ height: refreshing ? 44 : pullDistance }}
-        aria-hidden="true"
-      >
-        <span
-          className="pull-to-refresh__spinner"
-          style={{ transform: refreshing ? undefined : `rotate(${progress * 320}deg)` }}
-        />
-        <span className="pull-to-refresh__label">
-          {refreshing ? 'Обновляем…' : progress >= 1 ? 'Отпустите' : 'Потяните вниз'}
+    <div ref={rootRef} className="pull-to-refresh">
+      <div ref={indicatorRef} className="pull-to-refresh__indicator" aria-hidden="true">
+        <span ref={spinnerRef} className="pull-to-refresh__spinner" />
+        <span ref={labelRef} className="pull-to-refresh__label">
+          Потяните
         </span>
       </div>
-      {children}
+      <div ref={trackRef} className="pull-to-refresh__track">
+        {children}
+      </div>
     </div>
   )
 }

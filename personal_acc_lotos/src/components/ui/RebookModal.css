@@ -71,7 +71,7 @@
   font-size: var(--lotos-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }
 
 .rebook-modal__title {

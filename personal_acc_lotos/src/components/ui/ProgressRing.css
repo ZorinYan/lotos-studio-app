@@ -33,7 +33,7 @@
 
 /* Gradient via CSS variable fallback when no SVG defs */
 .progress-ring__fill {
-  stroke: var(--lotos-rose-light);
+  stroke: var(--lotos-orchid-soft);
 }
 
 [data-lotos-theme='light'] .progress-ring__fill {

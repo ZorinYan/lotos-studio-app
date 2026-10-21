@@ -8,46 +8,52 @@
   border-radius: var(--lotos-radius-md);
   box-shadow: var(--lotos-shadow-sm);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform var(--lotos-duration-fast) var(--lotos-ease-out),
+    box-shadow var(--lotos-duration-fast) var(--lotos-ease-out),
+    border-color var(--lotos-duration-fast) var(--lotos-ease-out);
 }
 
 .schedule-card:active {
-  transform: scale(0.99);
+  transform: scale(0.985);
   box-shadow: var(--lotos-shadow-md);
 }
 
 .schedule-card--full {
   background: var(--lotos-schedule-full-bg);
   border-color: var(--lotos-danger-bg);
+  opacity: 0.92;
 }
 
 .schedule-card__time-col {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   flex-shrink: 0;
-  width: 68px;
-  padding: 10px 8px;
-  border-radius: var(--lotos-radius-sm);
-  background: var(--lotos-blush);
+  min-width: 58px;
+  padding: 4px 0;
+  border-right: 1px solid var(--lotos-border);
+  padding-right: 12px;
 }
 
 .schedule-card--full .schedule-card__time-col {
-  background: var(--lotos-schedule-full-time-bg);
+  border-right-color: transparent;
 }
 
 .schedule-card__time {
   font-family: var(--lotos-font-display);
   font-size: 22px;
-  font-weight: 600;
-  color: var(--lotos-plum);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--lotos-ink);
   line-height: 1.1;
 }
 
 .schedule-card__duration {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--lotos-text-muted);
 }
 
@@ -62,8 +68,9 @@
 .schedule-card__title {
   margin: 0 0 4px;
   font-family: var(--lotos-font-display);
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--lotos-text);
 }
@@ -79,9 +86,9 @@
   align-self: flex-start;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  padding: 4px 10px;
-  border-radius: var(--lotos-radius-pill);
+  letter-spacing: 0.02em;
+  padding: 4px 9px;
+  border-radius: var(--lotos-radius-sm);
 }
 
 .schedule-card__spots--free {
@@ -97,7 +104,7 @@
 .schedule-card__arrow {
   align-self: center;
   font-size: 18px;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
   flex-shrink: 0;
 }
 

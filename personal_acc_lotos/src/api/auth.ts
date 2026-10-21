@@ -21,7 +21,7 @@ export type PublicConfig = {
   vkGroupId?: number
 }
 
-export type AuthStep = 'name' | 'password' | 'authenticated' | 'setPassword'
+export type AuthStep = 'otp' | 'password' | 'authenticated' | 'setPassword'
 
 export type PhoneCheckResponse = {
   step: AuthStep
@@ -33,6 +33,8 @@ export type PhoneCheckResponse = {
   staffName?: string | null
   specialization?: string | null
   positionTitle?: string | null
+  needAllowMessages?: boolean
+  otpDevCode?: string | null
 }
 
 export type VerifyResponse = {
@@ -103,8 +105,8 @@ export function fetchBoot(vkUserId: number) {
   const request = apiFetch<BootResponse>(`/api/boot?vk_user_id=${vkUserId}`)
     .then(normalizeBoot)
     .finally(() => {
-    bootInflight.delete(vkUserId)
-  })
+      bootInflight.delete(vkUserId)
+    })
   bootInflight.set(vkUserId, request)
   return request
 }
@@ -124,11 +126,27 @@ export function submitPhone(vkUserId: number, phone: string) {
   })
 }
 
-export function verifyName(vkUserId: number, phone: string, name: string) {
-  return apiFetch<VerifyResponse>('/api/auth/verify', {
+export function sendOtp(vkUserId: number, phone: string) {
+  return apiFetch<PhoneCheckResponse>('/api/auth/otp/send', {
     method: 'POST',
     timeoutMs: AUTH_TIMEOUT_MS,
-    body: JSON.stringify({ vk_user_id: vkUserId, phone, name }),
+    body: JSON.stringify({ vk_user_id: vkUserId, phone }),
+  })
+}
+
+export function resetPasswordWithOtp(vkUserId: number, phone: string) {
+  return apiFetch<PhoneCheckResponse>('/api/auth/otp/reset', {
+    method: 'POST',
+    timeoutMs: AUTH_TIMEOUT_MS,
+    body: JSON.stringify({ vk_user_id: vkUserId, phone }),
+  })
+}
+
+export function verifyOtp(vkUserId: number, phone: string, code: string) {
+  return apiFetch<VerifyResponse>('/api/auth/otp/verify', {
+    method: 'POST',
+    timeoutMs: AUTH_TIMEOUT_MS,
+    body: JSON.stringify({ vk_user_id: vkUserId, phone, code }),
   })
 }
 

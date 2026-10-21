@@ -5,16 +5,32 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 _SERVER_DIR = Path(__file__).resolve().parent
+_ENV_FILES = (_SERVER_DIR.parent / ".env", _SERVER_DIR / ".env")
+_env_mtimes: dict[str, float] = {}
 
 
-def _load_env_files() -> None:
+def _load_env_files(*, force: bool = False) -> None:
     # .env важнее переменных терминала — иначе старые YCLIENTS_* из shell перекрывают файл.
-    for env_file in (_SERVER_DIR.parent / ".env", _SERVER_DIR / ".env"):
+    changed = force
+    for env_file in _ENV_FILES:
+        key = str(env_file)
+        if not env_file.exists():
+            if key in _env_mtimes:
+                changed = True
+                _env_mtimes.pop(key, None)
+            continue
+        mtime = env_file.stat().st_mtime
+        if _env_mtimes.get(key) != mtime:
+            changed = True
+            _env_mtimes[key] = mtime
+    if not changed and _env_mtimes:
+        return
+    for env_file in _ENV_FILES:
         if env_file.exists():
             load_dotenv(env_file, override=True)
 
 
-_load_env_files()
+_load_env_files(force=True)
 
 
 def _clean_token(value: str) -> str:
@@ -49,9 +65,24 @@ class MiniAppConfig:
     studio_latitude: float | None
     studio_longitude: float | None
     skip_vk_sign: bool
+    # Локально: для developer VK id вход только по телефону, без OTP/пароля.
+    # false — полный OTP-флоу (удобно тестировать). На проде держите false.
+    dev_skip_otp: bool
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    raw = os.getenv(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return default
 
 
 def load_config() -> MiniAppConfig:
+    _load_env_files()
     partner_token = os.getenv("YCLIENTS_PARTNER_TOKEN", "")
     user_token = os.getenv("YCLIENTS_USER_TOKEN", "")
 
@@ -68,7 +99,7 @@ def load_config() -> MiniAppConfig:
     origins = tuple(origin.strip() for origin in raw_origins.split(",") if origin.strip())
 
     vk_app_secret = os.getenv("VK_APP_SECRET", "")
-    skip_vk_sign = os.getenv("SKIP_VK_SIGN", "").lower() in ("1", "true", "yes")
+    skip_vk_sign = _env_flag("SKIP_VK_SIGN", default=False)
     skip_vk_sign_env = os.getenv("SKIP_VK_SIGN", "").strip().lower()
     if skip_vk_sign_env in ("0", "false", "no"):
         skip_vk_sign = False
@@ -96,4 +127,5 @@ def load_config() -> MiniAppConfig:
         studio_latitude=_optional_float(os.getenv("STUDIO_LATITUDE", "")),
         studio_longitude=_optional_float(os.getenv("STUDIO_LONGITUDE", "")),
         skip_vk_sign=skip_vk_sign,
+        dev_skip_otp=_env_flag("DEV_SKIP_OTP", default=False),
     )

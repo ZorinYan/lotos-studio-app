@@ -29,7 +29,7 @@
   font-size: var(--lotos-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }
 
 .practice-card__title {
@@ -114,7 +114,7 @@
 }
 
 .practice-heatmap__cell--l3 {
-  background: linear-gradient(135deg, var(--lotos-plum) 0%, var(--lotos-rose) 100%);
+  background: linear-gradient(135deg, var(--lotos-plum) 0%, var(--lotos-orchid) 100%);
 }
 
 .practice-heatmap__legend {
@@ -132,6 +132,13 @@
 }
 
 /* Services */
+.practice-services__hint {
+  margin: -4px 0 14px;
+  font-size: var(--lotos-caption);
+  line-height: 1.4;
+  color: var(--lotos-text-muted);
+}
+
 .practice-services__list {
   display: grid;
   gap: 12px;
@@ -167,7 +174,7 @@
 .practice-services__fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--lotos-rose-light) 0%, var(--lotos-plum) 100%);
+  background: linear-gradient(90deg, var(--lotos-orchid-soft) 0%, var(--lotos-plum) 100%);
 }
 
 /* Weekly strip */
@@ -212,7 +219,7 @@
 
 .practice-weekly-strip__bar--l2 {
   height: 100%;
-  background: linear-gradient(180deg, var(--lotos-rose-light) 0%, var(--lotos-plum) 100%);
+  background: linear-gradient(180deg, var(--lotos-orchid-soft) 0%, var(--lotos-plum) 100%);
 }
 
 .practice-weekly-strip__count {
@@ -284,7 +291,7 @@
 }
 
 .practice-trend__dot {
-  fill: var(--lotos-rose);
+  fill: var(--lotos-orchid);
   stroke: var(--lotos-surface);
   stroke-width: 1.5;
 }
@@ -306,3 +313,4 @@
     grid-column: 1 / -1;
   }
 }
+

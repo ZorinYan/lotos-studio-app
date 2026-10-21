@@ -7,15 +7,11 @@ function Bone({ className = '', style }: { className?: string; style?: React.CSS
 export function HomePageSkeleton() {
   return (
     <div className="lotos-skeleton-block" aria-hidden="true">
-      <div className="home-skeleton__hero">
-        <Bone style={{ width: 120, height: 12 }} />
-        <Bone style={{ width: 220, height: 28 }} />
-        <Bone style={{ width: 140, height: 28, borderRadius: 999 }} />
-      </div>
-      <Bone className="lotos-skeleton--card home-skeleton__card" />
+      {/* Фокус → компактный абонемент → студия (hero уже снаружи) */}
       <Bone className="lotos-skeleton--card home-skeleton__card--tall" />
+      <Bone className="lotos-skeleton--card home-skeleton__card" style={{ height: 72 }} />
       <Bone className="lotos-skeleton--card home-skeleton__carousel" />
-      <Bone className="lotos-skeleton--card home-skeleton__carousel" />
+      <Bone className="lotos-skeleton--card home-skeleton__carousel" style={{ height: 120 }} />
     </div>
   )
 }

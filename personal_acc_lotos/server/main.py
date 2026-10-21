@@ -15,8 +15,10 @@ from auth_service import (
     get_boot_state,
     get_auth_status,
     logout,
+    resend_otp,
     set_password,
-    verify_name,
+    start_password_reset,
+    verify_otp,
     verify_password,
 )
 from staff_auth_service import (
@@ -50,6 +52,28 @@ from utils.dates import studio_today  # noqa: E402
 config: MiniAppConfig = load_config()
 
 _keepalive: KeepAliveService | None = None
+_config_cache: MiniAppConfig | None = None
+_config_env_key: tuple[float, ...] | None = None
+
+
+def _env_mtime_key() -> tuple[float, ...]:
+    from pathlib import Path
+
+    server_dir = Path(__file__).resolve().parent
+    files = (server_dir.parent / ".env", server_dir / ".env")
+    return tuple(f.stat().st_mtime if f.exists() else 0.0 for f in files)
+
+
+def _cfg() -> MiniAppConfig:
+    """Кэш конфига; перечитываем .env только если файл изменился."""
+    global config, _config_cache, _config_env_key
+    key = _env_mtime_key()
+    if _config_cache is not None and _config_env_key == key:
+        return _config_cache
+    config = load_config()
+    _config_cache = config
+    _config_env_key = key
+    return config
 
 
 @asynccontextmanager
@@ -112,9 +136,13 @@ class PhoneRequest(VkUserRequest):
     phone: str = Field(min_length=5, max_length=30)
 
 
-class VerifyRequest(VkUserRequest):
+class OtpVerifyRequest(VkUserRequest):
     phone: str = Field(min_length=11, max_length=11)
-    name: str = Field(min_length=1, max_length=120)
+    code: str = Field(min_length=4, max_length=8)
+
+
+class OtpPhoneRequest(VkUserRequest):
+    phone: str = Field(min_length=5, max_length=30)
 
 
 class PasswordVerifyRequest(VkUserRequest):
@@ -199,10 +227,6 @@ class StaffActivityClientsRequest(VkUserRequest):
 
     activity_id: int = Field(gt=0)
     activity_date: str = Field(min_length=10, max_length=10)
-
-
-def _cfg() -> MiniAppConfig:
-    return config
 
 
 def _handle_staff_auth_error(error: StaffAuthError, *, protected: bool = False) -> HTTPException:
@@ -309,7 +333,7 @@ def auth_phone(body: PhoneRequest, launch: dict[str, str] = Depends(vk_launch_fr
     except AuthError as error:
         raise _handle_auth_error(error) from error
 
-    return {
+    payload = {
         "step": result.step,
         "phone": result.phone,
         "accountType": result.account_type,
@@ -319,14 +343,54 @@ def auth_phone(body: PhoneRequest, launch: dict[str, str] = Depends(vk_launch_fr
         "staffName": result.staff_name,
         "specialization": result.specialization,
         "positionTitle": result.position_title,
+        "needAllowMessages": result.need_allow_messages,
     }
+    if result.otp_dev_code:
+        payload["otpDevCode"] = result.otp_dev_code
+    return payload
 
 
-@app.post("/api/auth/verify")
-def auth_verify(body: VerifyRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
+def _otp_step_response(result) -> dict:
+    payload = {
+        "step": result.step,
+        "phone": result.phone,
+        "accountType": result.account_type,
+        "requiresSurname": result.requires_surname,
+        "phoneDisplay": result.phone_display,
+        "clientName": result.client_name,
+        "needAllowMessages": result.need_allow_messages,
+    }
+    if result.otp_dev_code:
+        payload["otpDevCode"] = result.otp_dev_code
+    return payload
+
+
+@app.post("/api/auth/otp/send")
+def auth_otp_send(body: OtpPhoneRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
     _guard(body.vk_user_id, launch)
     try:
-        result = verify_name(body.vk_user_id, body.phone, body.name, _cfg())
+        result = resend_otp(body.vk_user_id, body.phone, _cfg())
+    except AuthError as error:
+        raise _handle_auth_error(error) from error
+    return _otp_step_response(result)
+
+
+@app.post("/api/auth/otp/reset")
+def auth_otp_reset(body: OtpPhoneRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
+    """Сброс пароля: отправить код в ЛС VK."""
+    _guard(body.vk_user_id, launch)
+    try:
+        result = start_password_reset(body.vk_user_id, body.phone, _cfg())
+    except AuthError as error:
+        raise _handle_auth_error(error) from error
+    return _otp_step_response(result)
+
+
+@app.post("/api/auth/otp/verify")
+def auth_otp_verify(body: OtpVerifyRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
+    _guard(body.vk_user_id, launch)
+    try:
+        result = verify_otp(body.vk_user_id, body.phone, body.code, _cfg())
     except AuthError as error:
         raise _handle_auth_error(error) from error
 

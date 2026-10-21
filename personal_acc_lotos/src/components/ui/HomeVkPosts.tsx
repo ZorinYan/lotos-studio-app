@@ -5,6 +5,8 @@ import './HomeVkPosts.css'
 
 type HomeVkPostsProps = {
   posts: VkWallPost[]
+  /** Сколько постов показать (по умолчанию все) */
+  limit?: number
 }
 
 function formatPostDate(timestamp: number): string {
@@ -15,13 +17,15 @@ function formatPostDate(timestamp: number): string {
   }).format(new Date(timestamp * 1000))
 }
 
-export function HomeVkPosts({ posts }: HomeVkPostsProps) {
+export function HomeVkPosts({ posts, limit }: HomeVkPostsProps) {
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const visiblePosts = limit != null ? posts.slice(0, Math.max(0, limit)) : posts
+  const single = visiblePosts.length === 1
 
   const updateActiveIndex = useCallback(() => {
     const track = trackRef.current
-    if (!track || posts.length === 0) return
+    if (!track || visiblePosts.length === 0) return
 
     const card = track.querySelector<HTMLElement>('.home-vk-posts__card')
     if (!card) return
@@ -29,8 +33,8 @@ export function HomeVkPosts({ posts }: HomeVkPostsProps) {
     const gap = 12
     const cardWidth = card.offsetWidth + gap
     const index = Math.round(track.scrollLeft / cardWidth)
-    setActiveIndex(Math.max(0, Math.min(index, posts.length - 1)))
-  }, [posts.length])
+    setActiveIndex(Math.max(0, Math.min(index, visiblePosts.length - 1)))
+  }, [visiblePosts.length])
 
   const scrollToIndex = (index: number) => {
     const track = trackRef.current
@@ -47,19 +51,21 @@ export function HomeVkPosts({ posts }: HomeVkPostsProps) {
     setActiveIndex(index)
   }
 
-  if (posts.length === 0) {
+  if (visiblePosts.length === 0) {
     return null
   }
 
   return (
-    <section className="home-vk-posts" aria-label="Новости студии">
-      <h3 className="lotos-section-title home-vk-posts__title">Новости студии</h3>
+    <section className={`home-vk-posts${single ? ' home-vk-posts--single' : ''}`} aria-label="Новости студии">
+      <h3 className="lotos-section-title home-vk-posts__title">
+        {single ? 'Из сообщества' : 'Новости студии'}
+      </h3>
       <div
         ref={trackRef}
         className="home-vk-posts__track"
         onScroll={updateActiveIndex}
       >
-        {posts.map((post) => (
+        {visiblePosts.map((post) => (
           <button
             key={post.id}
             type="button"
@@ -80,9 +86,9 @@ export function HomeVkPosts({ posts }: HomeVkPostsProps) {
           </button>
         ))}
       </div>
-      {posts.length > 1 && (
+      {visiblePosts.length > 1 && (
         <div className="home-vk-posts__dots" role="tablist" aria-label="Слайды новостей">
-          {posts.map((post, index) => (
+          {visiblePosts.map((post, index) => (
             <button
               key={post.id}
               type="button"

@@ -1,3 +1,4 @@
+import { Icon24Cancel } from '@vkontakte/icons'
 import { Snackbar } from '@vkontakte/vkui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useModalOverlay } from '../../hooks/useModalOverlay'
@@ -28,7 +29,13 @@ export function StaffScheduleClassModal({
   const isFull = item.isFull
   const bookedCount = item.booked ?? 0
 
-  useModalOverlay(onClose, sheetRef)
+  const requestClose = useModalOverlay(onClose, sheetRef)
+
+  const onClosePointerDown = (event: React.PointerEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    requestClose()
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -62,19 +69,23 @@ export function StaffScheduleClassModal({
         type="button"
         className="schedule-modal__backdrop"
         aria-label="Закрыть"
-        onClick={onClose}
         disabled={loading}
+        onPointerDown={onClosePointerDown}
       />
-      <div ref={sheetRef} className="schedule-modal__sheet lotos-modal__sheet lotos-card">
-        <div className="schedule-modal__handle" aria-hidden="true" />
+      <div
+        ref={sheetRef}
+        className="schedule-modal__sheet lotos-modal__sheet lotos-card"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="schedule-modal__handle" data-sheet-handle aria-hidden="true" />
         <button
           type="button"
           className="schedule-modal__close"
-          onClick={onClose}
+          onPointerDown={onClosePointerDown}
           aria-label="Закрыть"
           disabled={loading}
         >
-          ×
+          <Icon24Cancel />
         </button>
 
         <header className="schedule-modal__header">

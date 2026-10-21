@@ -1,3 +1,4 @@
+import { Icon24Cancel } from '@vkontakte/icons'
 import { FormItem, Input } from '@vkontakte/vkui'
 import { useRef, useState } from 'react'
 import {
@@ -64,8 +65,7 @@ export function ScheduleClassModal({
   const regularPrice = formatClassPrice(item)
   const trialPriceLabel = formatClassPrice(item, true)
 
-  const handleClose = () => {
-    if (booking) return
+  const finishClose = () => {
     if (mode === 'success') {
       onBooked()
       if (!authenticated) {
@@ -75,7 +75,14 @@ export function ScheduleClassModal({
     onClose()
   }
 
-  useModalOverlay(handleClose, sheetRef)
+  const requestClose = useModalOverlay(finishClose, sheetRef)
+
+  const onClosePointerDown = (event: React.PointerEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (booking) return
+    requestClose()
+  }
 
   const guestFormComplete =
     phoneInput.trim().length > 0
@@ -155,19 +162,23 @@ export function ScheduleClassModal({
         type="button"
         className="schedule-modal__backdrop"
         aria-label="Закрыть"
-        onClick={handleClose}
         disabled={booking}
+        onPointerDown={onClosePointerDown}
       />
-      <div ref={sheetRef} className="schedule-modal__sheet lotos-modal__sheet lotos-card">
-        <div className="schedule-modal__handle" aria-hidden="true" />
+      <div
+        ref={sheetRef}
+        className="schedule-modal__sheet lotos-modal__sheet lotos-card"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="schedule-modal__handle" data-sheet-handle aria-hidden="true" />
         <button
           type="button"
           className="schedule-modal__close"
-          onClick={handleClose}
+          onPointerDown={onClosePointerDown}
           aria-label="Закрыть"
           disabled={booking}
         >
-          ×
+          <Icon24Cancel />
         </button>
 
         {mode === 'success' && result ? (
@@ -215,7 +226,7 @@ export function ScheduleClassModal({
               <button
                 type="button"
                 className="lotos-btn lotos-btn--primary lotos-btn--stretched"
-                onClick={handleClose}
+                onPointerDown={onClosePointerDown}
               >
                 Отлично
               </button>
@@ -433,8 +444,8 @@ export function ScheduleClassModal({
                   </p>
                 ) : null}
 
-                <div className="schedule-modal__actions schedule-modal__actions--stacked">
-                  {canBook && (
+                {canBook && (
+                  <div className="schedule-modal__actions schedule-modal__actions--stacked">
                     <button
                       type="button"
                       className="lotos-btn lotos-btn--primary lotos-btn--stretched"
@@ -443,15 +454,8 @@ export function ScheduleClassModal({
                     >
                       {checking ? 'Проверяем…' : 'Записаться'}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className={`lotos-btn lotos-btn--${canBook ? 'secondary' : 'primary'} lotos-btn--stretched`}
-                    onClick={handleClose}
-                  >
-                    Закрыть
-                  </button>
-                </div>
+                  </div>
+                )}
               </>
             )}
           </>

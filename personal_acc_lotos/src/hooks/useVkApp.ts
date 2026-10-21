@@ -17,8 +17,9 @@ type VkAppState = {
   error: string | null
 }
 
-const DEV_VK_USER_ID = Number(import.meta.env.VITE_DEV_VK_USER_ID ?? '1')
-const BRIDGE_TIMEOUT_MS = 15_000
+const DEV_VK_USER_ID = Number(import.meta.env.VITE_DEV_VK_USER_ID ?? '230959721')
+/** Короткий таймаут: в обычном браузере VK bridge всё равно не ответит. */
+const BRIDGE_TIMEOUT_MS = 2_500
 
 const BROWSER_HINT =
   'Это мини-приложение ВКонтакте — откройте его через сообщество студии или кнопку «Открыть» в настройках приложения на dev.vk.com. Для теста в браузере добавьте ?vk_user_id=ваш_id к URL.'
@@ -73,10 +74,8 @@ function testVkUser(): VkUser {
 }
 
 function shouldSkipBridge(): boolean {
-  if (import.meta.env.VITE_SKIP_VK_BRIDGE !== 'true') {
-    return false
-  }
-  return !isVkIframe() && !resolveLaunchUser()
+  // Явный флаг локальной разработки — не ждём VKWebAppInit (иначе ~15–20 с спиннера).
+  return import.meta.env.VITE_SKIP_VK_BRIDGE === 'true'
 }
 
 function buildInitialState(): VkAppState {

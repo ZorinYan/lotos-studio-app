@@ -22,17 +22,15 @@ export function WelcomeBanner({ clientName, studioName, onClose }: WelcomeBanner
       />
       <div className="welcome-banner__card">
         <div className="welcome-banner__glow" aria-hidden="true" />
-        <span className="welcome-banner__emoji" aria-hidden="true">🪷</span>
-        <p className="welcome-banner__eyebrow">{studioName}</p>
+        <p className="welcome-banner__eyebrow">Мой Lotos · {studioName}</p>
         <h2 id="welcome-banner-title" className="welcome-banner__title">{greeting}</h2>
         <p className="welcome-banner__text">
-          Это ваш личный кабинет студии в VK. Здесь можно смотреть расписание,
-          записываться на занятия и следить за абонементом.
+          Расписание, запись на занятия и абонемент — в одном спокойном кабинете студии.
         </p>
         <ul className="welcome-banner__tips">
-          <li>Расписание — свободные места и запись</li>
-          <li>ЛК — абонемент и история визитов</li>
-          <li>Записи — ваши предстоящие занятия</li>
+          <li>Расписание — места и запись в пару касаний</li>
+          <li>Кабинет — абонемент и ритм практики</li>
+          <li>Записи — ближайшие и прошедшие занятия</li>
         </ul>
         <button type="button" className="lotos-btn lotos-btn--primary lotos-btn--stretched" onClick={onClose}>
           Начать

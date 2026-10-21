@@ -1,145 +1,127 @@
 .auth-page {
   min-height: 100vh;
-  padding: var(--lotos-space-xl) var(--lotos-space-md) var(--lotos-space-xl);
-  background: var(--lotos-bg);
+  padding: calc(var(--lotos-space-xl) + env(safe-area-inset-top, 0px))
+    var(--lotos-space-md)
+    calc(var(--lotos-space-xl) + env(safe-area-inset-bottom, 0px));
+  background: var(--lotos-atmosphere);
 }
 
 .auth-page__hero {
   position: relative;
-  text-align: center;
   margin-bottom: var(--lotos-space-xl);
+  padding-bottom: var(--lotos-space-lg);
+  border-bottom: 1px solid var(--lotos-border);
 }
 
 .auth-page__orb {
   position: absolute;
-  top: -20px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 220px;
-  height: 220px;
+  top: -40px;
+  right: -30px;
+  width: 180px;
+  height: 180px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--lotos-hero-orb) 0%, transparent 65%);
+  background: radial-gradient(circle, var(--lotos-hero-orb) 0%, transparent 68%);
   pointer-events: none;
 }
 
 .auth-page__logo {
-  position: relative;
-  display: inline-block;
-  font-size: 44px;
-  line-height: 1;
-  margin-bottom: 8px;
+  display: none;
 }
 
 .auth-page__brand {
   position: relative;
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   font-size: var(--lotos-label);
+  font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }
 
 .auth-page__title {
   position: relative;
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--lotos-font-display);
-  font-size: 34px;
+  font-size: clamp(30px, 9vw, 38px);
   font-weight: 500;
-  line-height: 1.2;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
   color: var(--lotos-text);
+  max-width: 12ch;
 }
 
 .auth-page__subtitle {
   position: relative;
   margin: 0;
+  max-width: 28ch;
   font-size: var(--lotos-body);
+  line-height: 1.45;
   color: var(--lotos-text-secondary);
 }
 
 .auth-page__card {
   padding: var(--lotos-space-lg);
+  background: var(--lotos-surface);
+  border: 1px solid var(--lotos-border);
+  border-radius: var(--lotos-radius-lg);
+  box-shadow: var(--lotos-shadow-sm);
 }
 
 .auth-page__step {
   margin: 0 0 8px;
   font-size: var(--lotos-label);
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }
 
 .auth-page__section-title {
   margin: 0 0 8px;
   font-family: var(--lotos-font-display);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 500;
+  letter-spacing: -0.03em;
   color: var(--lotos-text);
 }
 
 .auth-page__hint {
   margin: 0 0 var(--lotos-space-md);
   font-size: var(--lotos-caption);
-  color: var(--lotos-text-muted);
-  line-height: 1.5;
-}
-
-.auth-page__hint--status {
-  color: var(--lotos-rose);
+  line-height: 1.45;
+  color: var(--lotos-text-secondary);
 }
 
 .auth-page__hint--error {
-  color: #c0392b;
+  color: var(--lotos-danger);
 }
 
-.auth-page__messages-actions {
+.auth-page__hint--status {
+  color: var(--lotos-orchid);
+}
+
+.auth-page__actions {
   display: flex;
-  flex-direction: column;
-  gap: var(--lotos-space-sm);
-  margin-bottom: var(--lotos-space-md);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.auth-page__schedule-btn {
+  margin-top: 10px;
 }
 
 .auth-page__link-btn {
   display: block;
   width: 100%;
-  margin-top: 10px;
-  padding: 8px 0;
+  margin-top: 14px;
+  padding: 8px;
   border: none;
-  background: none;
-  color: var(--lotos-rose);
-  font-size: var(--lotos-body-sm);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.auth-page__link-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.auth-page__actions {
-  display: flex;
-  gap: var(--lotos-space-sm);
-  align-items: center;
-}
-
-.auth-page__schedule-btn {
-  margin-top: var(--lotos-space-sm);
-}
-
-.auth-page input {
-  color: var(--lotos-text);
-  caret-color: var(--lotos-plum);
-}
-
-.auth-page input::placeholder {
+  background: transparent;
   color: var(--lotos-text-muted);
-  opacity: 1;
-}
-
-.auth-page input:-webkit-autofill,
-.auth-page input:-webkit-autofill:hover,
-.auth-page input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px var(--lotos-blush) inset;
-  -webkit-text-fill-color: var(--lotos-text);
-  transition: background-color 5000s ease-in-out 0s;
+  font-family: var(--lotos-font-body);
+  font-size: var(--lotos-caption);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

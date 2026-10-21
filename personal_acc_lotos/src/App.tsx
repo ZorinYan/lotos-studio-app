@@ -1,8 +1,10 @@
 import { AppRoot, ConfigProvider, Placeholder, ScreenSpinner } from '@vkontakte/vkui'
 import '@vkontakte/vkui/dist/vkui.css'
+import './styles/motion.css'
 import './styles/lotos-theme.css'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { clearBootCache, fetchBoot, fetchPublicConfig, logout, type AuthSessionPayload, type AuthStatus, type PublicConfig, type UserPrefs, type UserRole } from './api/auth'
+import { clearPageCache } from './api/pageCache'
 import { fetchSettings } from './api/settings'
 import { ApiError } from './api/client'
 import { registerSessionExpiredHandler } from './api/session'
@@ -232,6 +234,7 @@ function AppContent() {
   const handleLogout = useCallback(() => {
     if (!vkUser) return
     clearBootCache(vkUser.id)
+    clearPageCache()
     setPhoneDisplay(null)
     setClientName(null)
     setStaffName(null)
@@ -256,6 +259,7 @@ function AppContent() {
       } catch {
         // локально сбрасываем сессию даже если API недоступен
       }
+      clearPageCache()
       setPhoneDisplay(null)
       setClientName(null)
       setStaffName(null)
@@ -283,6 +287,22 @@ function AppContent() {
     setGuestSchedule(false)
     setScreen(tab)
   }, [])
+
+  // При смене вкладки всегда начинаем сверху — без «приспущенного» скролла.
+  useEffect(() => {
+    if (screen === 'loading' || screen === 'auth') return
+
+    const resetScroll = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      document.documentElement.scrollTop = 0
+      document.body.scrollTop = 0
+    }
+
+    resetScroll()
+    // После отрисовки новой вкладки ещё раз — на мобилках скролл иногда успевает восстановиться.
+    const frame = window.requestAnimationFrame(resetScroll)
+    return () => window.cancelAnimationFrame(frame)
+  }, [screen])
 
   if (!ready) {
     return (

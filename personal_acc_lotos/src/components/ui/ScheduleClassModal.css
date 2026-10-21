@@ -10,60 +10,85 @@
 .schedule-modal__backdrop {
   position: absolute;
   inset: 0;
+  z-index: 0;
   border: none;
   background: var(--lotos-overlay);
   backdrop-filter: blur(4px);
+  pointer-events: auto;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .schedule-modal__sheet {
   position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 480px;
   max-height: 88vh;
   overflow-y: auto;
   border-radius: var(--lotos-radius-lg) var(--lotos-radius-lg) 0 0;
-  padding: 12px var(--lotos-space-lg) var(--lotos-space-xl);
-  animation: schedule-modal-slide 0.28s ease-out;
+  padding: 12px var(--lotos-space-lg) calc(var(--lotos-space-xl) + env(safe-area-inset-bottom, 0px));
+  background: var(--lotos-surface);
+  animation: schedule-modal-slide 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  isolation: isolate;
+  -webkit-overflow-scrolling: touch;
 }
 
 @keyframes schedule-modal-slide {
   from {
     transform: translateY(100%);
-    opacity: 0.6;
   }
   to {
     transform: translateY(0);
-    opacity: 1;
   }
 }
 
 .schedule-modal__handle {
   width: 40px;
   height: 4px;
-  margin: 0 auto 12px;
+  margin: 4px auto 16px;
   border-radius: var(--lotos-radius-pill);
   background: var(--lotos-border-strong);
+  /* Увеличенная зона хвата для свайпа */
+  padding: 10px 24px;
+  background-clip: content-box;
+  box-sizing: content-box;
 }
 
 .schedule-modal__close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 32px;
-  height: 32px;
-  border: none;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--lotos-border);
   border-radius: 50%;
-  background: var(--lotos-blush);
-  color: var(--lotos-text-secondary);
-  font-size: 22px;
-  line-height: 1;
+  background: var(--lotos-surface-elevated);
+  color: var(--lotos-text);
   cursor: pointer;
+  box-shadow: var(--lotos-shadow-sm);
+}
+
+.schedule-modal__close:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.schedule-modal__close:active {
+  transform: scale(0.94);
 }
 
 .schedule-modal__header {
   margin-bottom: var(--lotos-space-lg);
-  padding-right: 36px;
+  padding-right: 48px;
 }
 
 .schedule-modal__eyebrow {
@@ -71,7 +96,7 @@
   font-size: var(--lotos-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--lotos-rose);
+  color: var(--lotos-orchid);
 }
 
 .schedule-modal__title {

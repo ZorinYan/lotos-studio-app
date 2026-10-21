@@ -3,9 +3,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px var(--lotos-space-md);
+  padding: 12px var(--lotos-space-md);
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
   background: var(--lotos-header-glass);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--lotos-border);
   position: sticky;
   top: 0;
@@ -15,14 +16,26 @@
 .app-header__left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
 .app-header__mark {
-  font-size: 22px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--lotos-plum);
   flex-shrink: 0;
+}
+
+.app-header__mark-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lotos-orchid-soft);
+  box-shadow: 0 0 0 3px rgba(200, 149, 157, 0.25);
 }
 
 .app-header__brand {
@@ -32,10 +45,10 @@
 .app-header__title {
   margin: 0;
   font-family: var(--lotos-font-display);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--lotos-plum);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--lotos-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -44,10 +57,11 @@
 .app-header__tagline {
   display: block;
   font-size: 10px;
-  letter-spacing: 0.16em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lotos-text-muted);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .app-header__back {
@@ -57,11 +71,16 @@
   width: 36px;
   height: 36px;
   border: 1px solid var(--lotos-border);
-  border-radius: 50%;
+  border-radius: var(--lotos-radius-sm);
   background: var(--lotos-surface);
-  color: var(--lotos-plum);
+  color: var(--lotos-text);
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color var(--lotos-duration-fast) ease;
+}
+
+.app-header__back:active {
+  background: var(--lotos-blush);
 }
 
 .app-header__cabinet {
@@ -70,16 +89,20 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: none;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--lotos-plum) 0%, var(--lotos-plum-soft) 100%);
-  color: var(--lotos-text-on-plum);
+  border: 1px solid var(--lotos-border-strong);
+  border-radius: var(--lotos-radius-sm);
+  background: var(--lotos-surface);
+  color: var(--lotos-text);
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: var(--lotos-shadow-sm);
+  transition: background-color var(--lotos-duration-fast) ease, border-color var(--lotos-duration-fast) ease;
+}
+
+.app-header__cabinet:active {
+  background: var(--lotos-blush);
 }
 
 .app-header__cabinet svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
