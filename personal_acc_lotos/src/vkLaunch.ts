@@ -1,5 +1,3 @@
-import { parseURLSearchParamsForGetLaunchParams } from '@vkontakte/vk-bridge'
-
 let cachedLaunch: Record<string, string> | null = null
 
 function shouldAttachLaunchParams(): boolean {
@@ -9,16 +7,35 @@ function shouldAttachLaunchParams(): boolean {
   return true
 }
 
+function readRawLaunchParams(): Record<string, string> {
+  const result: Record<string, string> = {}
+  const sources = [window.location.search]
+
+  // Некоторые клиенты VK кладут launch params в hash.
+  const hash = window.location.hash.replace(/^#/, '')
+  if (hash.includes('vk_') || hash.includes('sign=')) {
+    sources.push(hash.startsWith('?') ? hash : `?${hash}`)
+  }
+
+  for (const source of sources) {
+    const parsed = new URLSearchParams(source.startsWith('?') ? source.slice(1) : source)
+    parsed.forEach((value, key) => {
+      if (!(key in result)) {
+        result[key] = value
+      }
+    })
+  }
+  return result
+}
+
 export function getVkLaunchParams(): Record<string, string> {
   if (!shouldAttachLaunchParams()) {
     return {}
   }
 
-  if (!cachedLaunch) {
-    const parsed = parseURLSearchParamsForGetLaunchParams(window.location.search)
-    cachedLaunch = Object.fromEntries(
-      Object.entries(parsed).map(([key, value]) => [key, value == null ? '' : String(value)]),
-    )
+  // Исходные query-параметры нужны целиком: VK подписывает весь список vk_*.
+  if (!cachedLaunch?.sign) {
+    cachedLaunch = readRawLaunchParams()
   }
   return cachedLaunch
 }

@@ -98,7 +98,7 @@ def load_config() -> MiniAppConfig:
     raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
     origins = tuple(origin.strip() for origin in raw_origins.split(",") if origin.strip())
 
-    vk_app_secret = os.getenv("VK_APP_SECRET", "")
+    vk_app_secret = _clean_token(os.getenv("VK_APP_SECRET", ""))
     skip_vk_sign = _env_flag("SKIP_VK_SIGN", default=False)
     skip_vk_sign_env = os.getenv("SKIP_VK_SIGN", "").strip().lower()
     if skip_vk_sign_env in ("0", "false", "no"):
