@@ -15,6 +15,10 @@ import {
 import { setStaffPassword, verifyStaffPassword } from '../api/staff'
 import { ApiError } from '../api/client'
 import type { VkUser } from '../hooks/useVkApp'
+import type { LegalDocId } from '../content/legal'
+import { PrivacyConsent } from '../components/ui/PrivacyConsent'
+import { LegalDocumentPage } from './LegalDocumentPage'
+import { hasPrivacyConsent, rememberPrivacyConsent } from '../utils/privacyConsent'
 import './AuthPage.css'
 
 type FlowStep = 'phone' | AuthStep
@@ -46,6 +50,8 @@ export function AuthPage({
   const [accountType, setAccountType] = useState<UserRole>('client')
   const [staffName, setStaffName] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(bootError ?? null)
+  const [privacyAccepted, setPrivacyAccepted] = useState(() => hasPrivacyConsent())
+  const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null)
 
   useEffect(() => {
     if (initialConfig) {
@@ -63,6 +69,11 @@ export function AuthPage({
   }
 
   async function handlePhoneSubmit() {
+    if (!privacyAccepted) {
+      setError('Отметьте согласие с политикой конфиденциальности.')
+      return
+    }
+    rememberPrivacyConsent()
     setSubmitting(true)
     setError(null)
     try {
@@ -204,6 +215,10 @@ export function AuthPage({
     : 'Добро пожаловать'
   const studioName = config?.studioName ?? 'Lotos Studio'
 
+  if (legalDoc) {
+    return <LegalDocumentPage doc={legalDoc} onBack={() => setLegalDoc(null)} />
+  }
+
   return (
     <div className="auth-page">
       <div className="auth-page__hero lotos-reveal">
@@ -220,7 +235,7 @@ export function AuthPage({
           className="auth-page__card lotos-card lotos-reveal"
           onSubmit={(event) => {
             event.preventDefault()
-            if (submitting || sessionChecking || !phoneInput.trim()) {
+            if (submitting || sessionChecking || !phoneInput.trim() || !privacyAccepted) {
               return
             }
             void handlePhoneSubmit()
@@ -253,10 +268,16 @@ export function AuthPage({
               disabled={submitting}
             />
           </FormItem>
+          <PrivacyConsent
+            checked={privacyAccepted}
+            disabled={submitting}
+            onChange={setPrivacyAccepted}
+            onOpenDoc={setLegalDoc}
+          />
           <button
             type="submit"
             className="lotos-btn lotos-btn--primary lotos-btn--stretched"
-            disabled={submitting || sessionChecking || !phoneInput.trim()}
+            disabled={submitting || sessionChecking || !phoneInput.trim() || !privacyAccepted}
           >
             {sessionChecking ? 'Подключаемся…' : submitting ? 'Проверяем…' : 'Продолжить'}
           </button>

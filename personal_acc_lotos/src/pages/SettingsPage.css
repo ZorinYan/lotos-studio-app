@@ -42,6 +42,18 @@
   color: var(--lotos-text-secondary);
 }
 
+.settings-docs {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-docs a {
+  color: var(--lotos-orchid);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .settings-section__note {
   margin: 8px 0 0;
   font-size: 13px;

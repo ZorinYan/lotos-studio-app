@@ -1,7 +1,15 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|favicon\\.svg).*)",
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/((?!assets/|favicon\\.svg|privacy\\.html|terms\\.html|lotos-mark\\.png).*)",
       "destination": "/index.html"
     }
   ]

@@ -30,6 +30,15 @@ from staff_auth_service import (
 from staff_resolver import StaffProfile, StaffResolverError, ensure_staff_profile, resolve_staff_by_phone
 from staff_storage import has_password as staff_has_password
 from utils import storage  # noqa: E402
+from moderation_demo import (
+    DEMO_CLIENT_NAME,
+    DEMO_PHONE,
+    is_demo_phone,
+    is_demo_user,
+    login_demo_user,
+    logout_demo_user,
+    password_matches,
+)
 
 _PENDING_TTL_SEC = 600
 _pending: dict[int, tuple[str, dict, float]] = {}
@@ -139,6 +148,14 @@ def _is_authenticated_row(row: dict) -> bool:
 
 
 def get_auth_status(vk_user_id: int, config: MiniAppConfig | None = None) -> AuthStatus:
+    if is_demo_user(vk_user_id):
+        return AuthStatus(
+            authenticated=True,
+            phone=DEMO_PHONE,
+            phone_display=format_phone_display(DEMO_PHONE),
+            client_name=DEMO_CLIENT_NAME,
+        )
+
     staff_status = get_staff_auth_status(vk_user_id)
     if staff_status.authenticated:
         return AuthStatus(
@@ -251,6 +268,15 @@ def check_phone(vk_user_id: int, raw_phone: str, config: MiniAppConfig) -> Phone
             "Не удалось распознать номер. Попробуйте, например: 89991234567",
         )
 
+    if is_demo_phone(phone):
+        _remember_phone_step(vk_user_id, phone, {"name": DEMO_CLIENT_NAME})
+        return PhoneCheckResult(
+            step="password",
+            phone=phone,
+            phone_display=format_phone_display(phone),
+            client_name=DEMO_CLIENT_NAME,
+        )
+
     if not is_developer(vk_user_id):
         try:
             staff_profile = resolve_staff_by_phone(phone, config)
@@ -308,6 +334,12 @@ def start_password_reset(
     if not phone:
         raise AuthError("invalid_phone", "Некорректный номер телефона.")
 
+    if is_demo_phone(phone):
+        raise AuthError(
+            "demo_password_fixed",
+            "Для тестового кабинета пароль задан заранее. Используйте его для входа.",
+        )
+
     profile = _take_phone_step(vk_user_id, phone)
     if profile is None:
         profile = _fetch_client_profile(phone, config)
@@ -335,6 +367,17 @@ def verify_password(
     normalized_phone = normalize_phone(phone)
     if not normalized_phone:
         raise AuthError("invalid_phone", "Некорректный номер телефона.")
+
+    if is_demo_phone(normalized_phone):
+        if not password_matches(raw_password):
+            raise AuthError("password_verification_failed", "Неверный пароль.")
+        login_demo_user(vk_user_id)
+        return VerifyResult(
+            phone=normalized_phone,
+            phone_display=format_phone_display(normalized_phone),
+            needs_password=False,
+            client_name=DEMO_CLIENT_NAME,
+        )
 
     row = storage.fetch_row_by_phone(normalized_phone)
     password_hash = row.get("password_hash") if row else None
@@ -366,6 +409,12 @@ def set_password(
     normalized_phone = normalize_phone(phone)
     if not normalized_phone:
         raise AuthError("invalid_phone", "Некорректный номер телефона.")
+
+    if is_demo_phone(normalized_phone):
+        raise AuthError(
+            "demo_password_fixed",
+            "Для тестового кабинета пароль задан заранее. Используйте его для входа.",
+        )
 
     password_error = validate_password(raw_password)
     if password_error:
@@ -407,6 +456,11 @@ def logout(vk_user_id: int) -> None:
     _forget_phone_step(vk_user_id)
     logout_staff(vk_user_id)
     invalidate_client_cache(vk_user_id=vk_user_id)
+    if is_demo_user(vk_user_id):
+        logout_demo_user(vk_user_id)
+        if is_developer(vk_user_id):
+            clear_dev_session(vk_user_id)
+        return
     if is_developer(vk_user_id):
         clear_dev_session(vk_user_id)
         return

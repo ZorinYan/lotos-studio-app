@@ -80,6 +80,11 @@ def load_cabinet(
     *,
     force_refresh: bool = False,
 ) -> dict:
+    from moderation_demo import is_demo_user, load_demo_cabinet
+
+    if is_demo_user(vk_user_id):
+        return load_demo_cabinet()
+
     if not force_refresh:
         cached = get_cached_cabinet(vk_user_id)
         if cached is not None:

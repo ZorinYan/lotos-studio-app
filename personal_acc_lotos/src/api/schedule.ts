@@ -6,6 +6,7 @@ import type {
   ScheduleData,
   ScheduleFilterOptions,
 } from '../types/schedule'
+import { privacyConsentPayload } from '../utils/privacyConsent'
 import { apiFetch, withRefresh } from './client'
 
 export function fetchSchedule(date?: string, refresh = false) {
@@ -29,7 +30,7 @@ export function fetchRebookSlots(vkUserId: number) {
 export function checkGuestBooking(phone: string) {
   return apiFetch<GuestCheckResult>('/api/schedule/guest-check', {
     method: 'POST',
-    body: JSON.stringify({ phone }),
+    body: JSON.stringify({ phone, ...privacyConsentPayload() }),
   })
 }
 
@@ -63,6 +64,7 @@ export function bookScheduleClass(
       phone: guest?.phone ?? null,
       name: guest?.name ?? null,
       surname: guest?.surname ?? null,
+      ...(guest ? privacyConsentPayload() : {}),
     }),
   })
 }

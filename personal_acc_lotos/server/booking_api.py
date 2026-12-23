@@ -189,6 +189,11 @@ def book_schedule_class(
     guest_name: str | None = None,
     guest_surname: str | None = None,
 ) -> dict:
+    from moderation_demo import is_demo_phone, is_demo_user, raise_booking_blocked
+
+    if is_demo_user(vk_user_id) or is_demo_phone(normalize_phone(guest_phone or "")):
+        raise_booking_blocked()
+
     yclients = create_yclients_client(config)
     is_trial = False
 
@@ -297,6 +302,16 @@ def check_guest_booking(phone: str, config: MiniAppConfig) -> dict:
     if not normalized:
         raise AuthError("invalid_phone", "Не удалось распознать номер телефона.")
 
+    from moderation_demo import BOOKING_BLOCKED_MESSAGE, is_demo_phone
+
+    if is_demo_phone(normalized):
+        return {
+            "allowed": False,
+            "reason": "demo_booking_blocked",
+            "isFirstVisit": False,
+            "message": BOOKING_BLOCKED_MESSAGE,
+        }
+
     yclients = create_yclients_client(config)
     try:
         profile = yclients.find_client_by_phone(normalized)
@@ -339,6 +354,11 @@ def check_booking_eligibility(
     activity_date: str | None,
     config: MiniAppConfig,
 ) -> dict:
+    from moderation_demo import booking_blocked_payload, is_demo_user
+
+    if is_demo_user(vk_user_id):
+        return booking_blocked_payload()
+
     phone = storage.get_phone(vk_user_id)
     if not phone:
         raise AuthError("not_authenticated", "Сначала войдите по номеру телефона.")

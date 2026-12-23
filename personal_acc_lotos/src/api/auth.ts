@@ -1,3 +1,4 @@
+import { privacyConsentPayload } from '../utils/privacyConsent'
 import { apiFetch, AUTH_TIMEOUT_MS } from './client'
 
 export type UserRole = 'client' | 'staff'
@@ -120,6 +121,7 @@ export function submitPhone(vkUserId: number, phone: string) {
     body: JSON.stringify({
       vk_user_id: vkUserId,
       phone,
+      ...privacyConsentPayload(),
     }),
   })
 }

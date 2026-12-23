@@ -225,12 +225,12 @@ export async function copyVkText(text: string): Promise<boolean> {
 
 export function buildVkGroupMessagesUrl(groupId: number): string {
   const id = Math.abs(groupId)
-  return `https://vk.com/im?sel=-${id}`
+  return `https://vk.ru/im?sel=-${id}`
 }
 
 export async function openVkWallPost(ownerId: number, postId: number): Promise<void> {
   if (import.meta.env.VITE_SKIP_VK_BRIDGE === 'true' || !isVkEnvironment()) {
-    await openVkUrl(`https://vk.com/wall${ownerId}_${postId}`)
+    await openVkUrl(`https://vk.ru/wall${ownerId}_${postId}`)
     return
   }
 
@@ -238,6 +238,6 @@ export async function openVkWallPost(ownerId: number, postId: number): Promise<v
     await sendVkInit()
     await bridge.send('VKWebAppOpenWallPost', { owner_id: ownerId, post_id: postId })
   } catch {
-    await openVkUrl(`https://vk.com/wall${ownerId}_${postId}`)
+    await openVkUrl(`https://vk.ru/wall${ownerId}_${postId}`)
   }
 }

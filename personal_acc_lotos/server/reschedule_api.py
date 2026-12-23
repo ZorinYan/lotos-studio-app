@@ -54,6 +54,11 @@ def load_reschedule_slots(
     *,
     limit: int = 5,
 ) -> dict:
+    from moderation_demo import is_demo_user, raise_booking_blocked
+
+    if is_demo_user(vk_user_id):
+        raise_booking_blocked()
+
     phone = storage.get_phone(vk_user_id)
     if not phone:
         raise AuthError("not_authenticated", "Сначала войдите по номеру телефона.")

@@ -21,6 +21,8 @@ _FIELD_TO_COLUMN = {
     "logged_in": "logged_in",
     "color_scheme": "color_scheme",
     "welcome_banner_seen": "welcome_banner_seen",
+    "privacy_consent_at": "privacy_consent_at",
+    "privacy_consent_version": "privacy_consent_version",
 }
 
 _BOOL_COLUMNS = {"notifications_enabled", "logged_in", "welcome_banner_seen"}
@@ -149,6 +151,11 @@ def _resolve_storage_vk_user_id(vk_user_id: int) -> int:
 
 
 def get_user_entry(vk_user_id: int) -> dict:
+    from moderation_demo import demo_entry
+
+    demo = demo_entry(vk_user_id)
+    if demo is not None:
+        return demo
     impersonated = _dev_impersonation_entry(vk_user_id)
     if impersonated is not None:
         return impersonated
@@ -160,6 +167,11 @@ def get_user_auth_state(vk_user_id: int) -> dict:
 
 
 def update_user_entry(vk_user_id: int, **fields) -> dict:
+    from moderation_demo import is_demo_user, update_demo_entry
+
+    if is_demo_user(vk_user_id):
+        return update_demo_entry(vk_user_id, **fields)
+
     from dev_impersonation import dev_impersonation_skips_db_writes
 
     if dev_impersonation_skips_db_writes(vk_user_id):
@@ -228,6 +240,11 @@ def update_user_entry(vk_user_id: int, **fields) -> dict:
 
 
 def get_phone(vk_user_id: int) -> str | None:
+    from moderation_demo import demo_entry
+
+    demo = demo_entry(vk_user_id)
+    if demo is not None:
+        return demo.get("phone")
     impersonated = _dev_impersonation_entry(vk_user_id)
     if impersonated is not None:
         phone = impersonated.get("phone")
@@ -417,6 +434,12 @@ def complete_password_login(vk_user_id: int, phone: str) -> None:
 
 
 def clear_session(vk_user_id: int) -> None:
+    from moderation_demo import is_demo_user, logout_demo_user
+
+    if is_demo_user(vk_user_id):
+        logout_demo_user(vk_user_id)
+        return
+
     def mutate(cur):
         cur.execute(
             """

@@ -154,6 +154,11 @@ def rebook_preview(
     *,
     force_refresh: bool = False,
 ) -> dict:
+    from moderation_demo import is_demo_user
+
+    if is_demo_user(vk_user_id):
+        return {"available": False}
+
     if not force_refresh:
         cached = get_cached_rebook_preview(vk_user_id)
         if cached is not None:
@@ -204,6 +209,11 @@ def rebook_preview(
 
 
 def load_rebook_slots(vk_user_id: int, config: MiniAppConfig) -> dict:
+    from moderation_demo import is_demo_user, raise_booking_blocked
+
+    if is_demo_user(vk_user_id):
+        raise_booking_blocked()
+
     prefs, classes = _matched_classes(vk_user_id, config)
     return {
         "prefs": prefs,

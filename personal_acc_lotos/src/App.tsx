@@ -13,6 +13,8 @@ import { LotosSplash } from './components/ui/LotosSplash'
 import { WelcomeBanner } from './components/WelcomeBanner'
 import type { AppTab } from './components/BottomNav'
 import { AuthPage } from './pages/AuthPage'
+import { ConsentGate } from './pages/ConsentGate'
+import { hasPrivacyConsent } from './utils/privacyConsent'
 import { CabinetPage } from './pages/CabinetPage'
 import { HomePage } from './pages/HomePage'
 import { RecordsPage } from './pages/RecordsPage'
@@ -56,6 +58,7 @@ function AppContent() {
   const [guestSchedule, setGuestSchedule] = useState(false)
   const [authenticated, setAuthenticated] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState(false)
+  const [privacyAccepted, setPrivacyAccepted] = useState(() => hasPrivacyConsent())
 
   const applyUserPrefs = useCallback(
     (prefs: UserPrefs, options?: { showWelcome?: boolean }) => {
@@ -118,7 +121,7 @@ function AppContent() {
   }, [applySession, loadUserSettings, setColorScheme])
 
   useEffect(() => {
-    if (!ready || !vkUser) return
+    if (!ready || !vkUser || !privacyAccepted) return
 
     let cancelled = false
     setScreen('auth')
@@ -157,7 +160,7 @@ function AppContent() {
       cancelled = true
       window.clearTimeout(unlockFormTimer)
     }
-  }, [ready, vkUser, checkSession])
+  }, [ready, vkUser, privacyAccepted, checkSession])
 
   const handleAuthenticated = useCallback(async (session?: AuthSessionPayload) => {
     if (!vkUser) return
@@ -291,10 +294,10 @@ function AppContent() {
 
   useEffect(() => {
     if (!ready) return
-    if (vkError || !vkUser || screen !== 'loading') {
+    if (vkError || !vkUser || !privacyAccepted || screen !== 'loading') {
       dismissBootSplash()
     }
-  }, [ready, screen, vkError, vkUser])
+  }, [ready, screen, vkError, vkUser, privacyAccepted])
 
   // При смене вкладки всегда начинаем сверху — без «приспущенного» скролла.
   useEffect(() => {
@@ -326,6 +329,14 @@ function AppContent() {
         <Placeholder title="Ошибка">
           {vkError ?? 'Не удалось определить пользователя VK'}
         </Placeholder>
+      </LotosAppShell>
+    )
+  }
+
+  if (!privacyAccepted) {
+    return (
+      <LotosAppShell>
+        <ConsentGate onAccepted={() => setPrivacyAccepted(true)} />
       </LotosAppShell>
     )
   }

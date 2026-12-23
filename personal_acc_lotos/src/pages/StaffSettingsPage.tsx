@@ -64,6 +64,17 @@ export function StaffSettingsPage({ vkUserId }: StaffSettingsPageProps) {
         ) : (
           <RevealStack>
             <section className="settings-section lotos-card">
+              <h2 className="settings-section__title">Документы</h2>
+              <p className="settings-section__hint">
+                Политика конфиденциальности и пользовательское соглашение мини-приложения.
+              </p>
+              <div className="settings-docs">
+                <a href="/privacy.html">Политика конфиденциальности</a>
+                <a href="/terms.html">Пользовательское соглашение</a>
+              </div>
+            </section>
+
+            <section className="settings-section lotos-card">
               <div className="settings-toggle">
                 <div>
                   <h2 className="settings-section__title">Тёмная тема</h2>

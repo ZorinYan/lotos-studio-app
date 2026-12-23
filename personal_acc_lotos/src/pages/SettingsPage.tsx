@@ -13,11 +13,6 @@ import { SettingsPageSkeleton } from '../components/ui/skeletons/PageSkeletons'
 import { StudioContactSection } from '../components/ui/StudioContactSection'
 import { useLotosTheme } from '../hooks/useLotosTheme'
 import { TAB_SNACKBAR_OFFSET } from '../uiOffsets'
-import {
-  isVkEnvironment,
-  resolveInitialNotificationsEnabled,
-  setVkNotificationsEnabled,
-} from '../vkBridge'
 import './SettingsPage.css'
 
 type SettingsPageProps = {
@@ -40,8 +35,6 @@ export function SettingsPage({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [favoriteTrainerId, setFavoriteTrainerId] = useState<number | null>(null)
-  const [notificationsEnabled, setNotificationsEnabled] = useState(false)
-  const [notificationsAvailable, setNotificationsAvailable] = useState(true)
   const [trainers, setTrainers] = useState<{ id: number; name: string }[]>([])
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -58,13 +51,7 @@ export function SettingsPage({
         fetchAbonements(vkUserId).catch(() => null),
       ])
       setFavoriteTrainerId(settings.favoriteTrainer?.id ?? null)
-      setNotificationsEnabled(
-        settings.notificationsEnabled || resolveInitialNotificationsEnabled(),
-      )
       setTrainers(filters.trainers)
-      setNotificationsAvailable(
-        isVkEnvironment() && import.meta.env.VITE_SKIP_VK_BRIDGE !== 'true',
-      )
       if (abonements?.primary) {
         setAbonementTitle(abonements.primary.title)
         setAbonementRemaining(abonements.primary.balanceRemaining ?? null)
@@ -119,26 +106,6 @@ export function SettingsPage({
       setFavoriteTrainerId(settings.favoriteTrainer?.id ?? null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось сохранить тренера')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function handleNotificationsToggle(enabled: boolean) {
-    setSaving(true)
-    setError(null)
-    try {
-      const granted = await setVkNotificationsEnabled(enabled)
-      const nextValue = enabled ? granted : false
-      const settings = await updateSettings(vkUserId, {
-        notificationsEnabled: nextValue,
-      })
-      setNotificationsEnabled(settings.notificationsEnabled)
-      if (enabled && !granted) {
-        setError('VK не разрешил уведомления. Попробуйте ещё раз или проверьте настройки VK.')
-      }
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Не удалось обновить уведомления')
     } finally {
       setSaving(false)
     }
@@ -220,23 +187,13 @@ export function SettingsPage({
             </section>
 
             <section className="settings-section lotos-card">
-              <div className="settings-toggle">
-                <div>
-                  <h2 className="settings-section__title">Уведомления VK</h2>
-                  <p className="settings-section__hint">
-                    Напоминания о занятиях от сообщества студии.
-                  </p>
-                  {!notificationsAvailable && (
-                    <p className="settings-section__note">
-                      Доступно только при открытии мини-приложения внутри VK.
-                    </p>
-                  )}
-                </div>
-                <Switch
-                  checked={notificationsEnabled}
-                  disabled={saving || !notificationsAvailable}
-                  onChange={(event) => void handleNotificationsToggle(event.target.checked)}
-                />
+              <h2 className="settings-section__title">Документы</h2>
+              <p className="settings-section__hint">
+                Политика конфиденциальности и пользовательское соглашение мини-приложения.
+              </p>
+              <div className="settings-docs">
+                <a href="/privacy.html">Политика конфиденциальности</a>
+                <a href="/terms.html">Пользовательское соглашение</a>
               </div>
             </section>
 

@@ -22,7 +22,7 @@ const DEV_VK_USER_ID = Number(import.meta.env.VITE_DEV_VK_USER_ID ?? '230959721'
 const BRIDGE_TIMEOUT_MS = 2_500
 
 const BROWSER_HINT =
-  'Это мини-приложение ВКонтакте — откройте его через сообщество студии или кнопку «Открыть» в настройках приложения на dev.vk.com. Для теста в браузере добавьте ?vk_user_id=ваш_id к URL.'
+  'Это мини-приложение ВКонтакте — откройте его через сообщество студии или кнопку «Открыть» в настройках приложения на dev.vk.ru. Для теста в браузере добавьте ?vk_user_id=ваш_id к URL.'
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([

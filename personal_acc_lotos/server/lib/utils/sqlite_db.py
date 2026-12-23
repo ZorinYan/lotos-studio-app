@@ -55,6 +55,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_staff_accounts_yclients_staff_id
 
 CREATE INDEX IF NOT EXISTS idx_staff_accounts_vk_user_id
   ON staff_accounts (vk_user_id);
+
+CREATE TABLE IF NOT EXISTS demo_sessions (
+  vk_user_id            INTEGER PRIMARY KEY,
+  logged_in             INTEGER DEFAULT 0,
+  color_scheme          TEXT DEFAULT 'light',
+  welcome_banner_seen   INTEGER DEFAULT 0,
+  favorite_staff_id     INTEGER,
+  favorite_staff_name   TEXT
+);
 """
 
 
@@ -75,14 +84,41 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def _ensure_user_columns(conn: sqlite3.Connection) -> None:
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(users)")}
+    if "privacy_consent_at" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN privacy_consent_at TEXT")
+    if "privacy_consent_version" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN privacy_consent_version TEXT")
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS demo_sessions (
+          vk_user_id            INTEGER PRIMARY KEY,
+          logged_in             INTEGER DEFAULT 0,
+          color_scheme          TEXT DEFAULT 'light',
+          welcome_banner_seen   INTEGER DEFAULT 0,
+          favorite_staff_id     INTEGER,
+          favorite_staff_name   TEXT
+        )
+        """
+    )
+
+
 def init_db() -> None:
     global _initialized
     with _lock:
         if _initialized and sqlite_path().exists():
+            conn = _connect()
+            try:
+                _ensure_user_columns(conn)
+                conn.commit()
+            finally:
+                conn.close()
             return
         conn = _connect()
         try:
             conn.executescript(_SCHEMA)
+            _ensure_user_columns(conn)
             conn.commit()
         finally:
             conn.close()

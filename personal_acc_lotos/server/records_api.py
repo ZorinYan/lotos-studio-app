@@ -130,6 +130,11 @@ def load_records(
     if record_filter not in VALID_FILTERS:
         raise AuthError("invalid_filter", "Некорректный фильтр записей.")
 
+    from moderation_demo import is_demo_user, load_demo_records
+
+    if is_demo_user(vk_user_id):
+        return load_demo_records(record_filter)
+
     if force_refresh:
         phone = storage.get_phone(vk_user_id)
         if phone:
@@ -148,6 +153,11 @@ def load_records(
 
 
 def cancel_record(vk_user_id: int, record_id: int, config: MiniAppConfig) -> dict:
+    from moderation_demo import is_demo_user, raise_booking_blocked
+
+    if is_demo_user(vk_user_id):
+        raise_booking_blocked()
+
     phone = storage.get_phone(vk_user_id)
     if not phone:
         raise AuthError("not_authenticated", "Сначала войдите по номеру телефона.")

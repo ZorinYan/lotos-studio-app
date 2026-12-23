@@ -121,7 +121,7 @@ def _format_timetable(timetable: dict[str, Any] | None) -> str | None:
 
 def _parse_group_place(group: dict[str, Any], config: MiniAppConfig) -> dict[str, Any] | None:
     owner_id = -config.vk_group_id if config.vk_group_id else 0
-    group_url = f"https://vk.com/club{config.vk_group_id}" if config.vk_group_id else None
+    group_url = f"https://vk.ru/club{config.vk_group_id}" if config.vk_group_id else None
 
     title = group.get("name") or config.studio_name
     address = config.studio_address or None
@@ -228,7 +228,7 @@ def _load_wall_posts(config: MiniAppConfig) -> list[dict[str, Any]]:
                 "date": int(item.get("date") or 0),
                 "text": text,
                 "imageUrl": image_url,
-                "postUrl": f"https://vk.com/wall{owner_id}_{post_id}",
+                "postUrl": f"https://vk.ru/wall{owner_id}_{post_id}",
             }
         )
 
@@ -282,7 +282,7 @@ def _load_stories(config: MiniAppConfig) -> tuple[list[dict[str, Any]], bool]:
                 continue
 
             access_key = item.get("access_key")
-            link = f"https://vk.com/story{owner_id}_{story_id}"
+            link = f"https://vk.ru/story{owner_id}_{story_id}"
             if access_key:
                 link = f"{link}?access_key={access_key}"
 

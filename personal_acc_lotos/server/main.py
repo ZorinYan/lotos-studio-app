@@ -128,7 +128,15 @@ class VkUserRequest(BaseModel):
     vk_user_id: int = Field(gt=0)
 
 
-class PhoneRequest(VkUserRequest):
+PRIVACY_CONSENT_VERSION = "2026-12-23"
+
+
+class PrivacyConsentMixin(BaseModel):
+    privacy_consent: bool = False
+    privacy_consent_version: str | None = None
+
+
+class PhoneRequest(VkUserRequest, PrivacyConsentMixin):
     phone: str = Field(min_length=5, max_length=30)
 
 
@@ -147,7 +155,7 @@ class PasswordSetRequest(VkUserRequest):
     password_confirm: str = Field(min_length=6, max_length=72)
 
 
-class BookScheduleRequest(VkUserRequest):
+class BookScheduleRequest(VkUserRequest, PrivacyConsentMixin):
     activity_id: int = Field(gt=0)
     activity_date: str | None = None
     phone: str | None = None
@@ -155,8 +163,38 @@ class BookScheduleRequest(VkUserRequest):
     surname: str | None = None
 
 
-class GuestCheckRequest(BaseModel):
+class GuestCheckRequest(PrivacyConsentMixin):
     phone: str = Field(min_length=5, max_length=30)
+
+
+def _remember_privacy_consent(vk_user_id: int) -> None:
+    from datetime import datetime, timezone
+
+    from utils import storage
+
+    entry = storage.get_user_entry(vk_user_id)
+    if not entry.get("phone"):
+        return
+    try:
+        storage.update_user_entry(
+            vk_user_id,
+            privacy_consent_at=datetime.now(timezone.utc).isoformat(),
+            privacy_consent_version=PRIVACY_CONSENT_VERSION,
+        )
+    except Exception:
+        logger.exception("Не удалось сохранить согласие с политикой для %s", vk_user_id)
+
+
+def _require_privacy_consent(body: PrivacyConsentMixin) -> None:
+    if body.privacy_consent and body.privacy_consent_version == PRIVACY_CONSENT_VERSION:
+        return
+    raise HTTPException(
+        status_code=400,
+        detail={
+            "code": "privacy_consent_required",
+            "message": "Нужно согласие с политикой конфиденциальности.",
+        },
+    )
 
 
 class CancelRecordRequest(VkUserRequest):
@@ -319,8 +357,10 @@ def auth_status(vk_user_id: int, launch: dict[str, str] = Depends(vk_launch_from
 @app.post("/api/auth/phone")
 def auth_phone(body: PhoneRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
     _guard(body.vk_user_id, launch)
+    _require_privacy_consent(body)
     try:
         result = check_phone(body.vk_user_id, body.phone, _cfg())
+        _remember_privacy_consent(body.vk_user_id)
     except AuthError as error:
         raise _handle_auth_error(error) from error
 
@@ -652,6 +692,7 @@ def records_reschedule(body: RescheduleRecordRequest, launch: dict[str, str] = D
 
 @app.post("/api/schedule/guest-check")
 def schedule_guest_check(body: GuestCheckRequest):
+    _require_privacy_consent(body)
     try:
         return check_guest_booking(body.phone, _cfg())
     except AuthError as error:
@@ -685,6 +726,8 @@ def schedule_book_eligibility(
 @app.post("/api/schedule/book")
 def schedule_book(body: BookScheduleRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
     _guard(body.vk_user_id, launch)
+    if body.phone:
+        _require_privacy_consent(body)
     try:
         return book_schedule_class(
             body.vk_user_id,

@@ -38,6 +38,11 @@ def load_home(
     *,
     force_refresh: bool = False,
 ) -> dict:
+    from moderation_demo import is_demo_user, load_demo_home
+
+    if is_demo_user(vk_user_id):
+        return load_demo_home(config)
+
     if not force_refresh:
         cached = get_cached_home(vk_user_id)
         if cached is not None and "forYou" in cached:

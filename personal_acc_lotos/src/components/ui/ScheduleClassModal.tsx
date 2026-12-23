@@ -10,7 +10,11 @@ import { ApiError } from '../../api/client'
 import { useModalOverlay } from '../../hooks/useModalOverlay'
 import type { BookScheduleResult, BookingEligibility, ScheduleClass } from '../../types/schedule'
 import { formatMoney } from '../../utils/format'
+import type { LegalDocId } from '../../content/legal'
+import { hasPrivacyConsent, rememberPrivacyConsent } from '../../utils/privacyConsent'
+import { LegalDocumentPage } from '../../pages/LegalDocumentPage'
 import { AddToCalendarButton } from './AddToCalendarButton'
+import { PrivacyConsent } from './PrivacyConsent'
 import { SuccessBurst } from './SuccessBurst'
 import './ScheduleClassModal.css'
 
@@ -57,6 +61,8 @@ export function ScheduleClassModal({
   const [nameInput, setNameInput] = useState('')
   const [surnameInput, setSurnameInput] = useState('')
   const [guestError, setGuestError] = useState<string | null>(null)
+  const [privacyAccepted, setPrivacyAccepted] = useState(() => hasPrivacyConsent())
+  const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null)
   const [eligibility, setEligibility] = useState<BookingEligibility | null>(null)
   const [checking, setChecking] = useState(false)
 
@@ -89,6 +95,7 @@ export function ScheduleClassModal({
     phoneInput.trim().length > 0
     && nameInput.trim().length > 0
     && surnameInput.trim().length > 0
+    && privacyAccepted
 
   const handleBook = async () => {
     setBooking(true)
@@ -138,9 +145,14 @@ export function ScheduleClassModal({
 
   const handleGuestNext = async () => {
     if (!guestFormComplete) {
-      setGuestError('Заполните телефон, имя и фамилию.')
+      setGuestError(
+        privacyAccepted
+          ? 'Заполните телефон, имя и фамилию.'
+          : 'Отметьте согласие с политикой конфиденциальности.',
+      )
       return
     }
+    rememberPrivacyConsent()
     setChecking(true)
     setGuestError(null)
     try {
@@ -155,6 +167,10 @@ export function ScheduleClassModal({
     } finally {
       setChecking(false)
     }
+  }
+
+  if (legalDoc) {
+    return <LegalDocumentPage doc={legalDoc} onBack={() => setLegalDoc(null)} />
   }
 
   return (
@@ -317,6 +333,12 @@ export function ScheduleClassModal({
                     required
                   />
                 </FormItem>
+                <PrivacyConsent
+                  checked={privacyAccepted}
+                  disabled={booking || checking}
+                  onChange={setPrivacyAccepted}
+                  onOpenDoc={setLegalDoc}
+                />
                 {guestError && (
                   <div className="schedule-modal__guest-error">
                     <p className="schedule-modal__hint schedule-modal__hint--error" role="alert">

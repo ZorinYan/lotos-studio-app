@@ -20,6 +20,11 @@ from auth_service import AuthError  # noqa: E402
 
 def load_abonements(vk_user_id: int, config: MiniAppConfig) -> dict:
     """Остаток занятий на абонементе — всегда напрямую из YClients, без кэша."""
+    from moderation_demo import is_demo_user, load_demo_abonements
+
+    if is_demo_user(vk_user_id):
+        return load_demo_abonements()
+
     phone = storage.get_phone(vk_user_id)
     if not phone:
         raise AuthError("not_authenticated", "Сначала войдите по номеру телефона.")
