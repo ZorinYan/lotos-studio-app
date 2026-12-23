@@ -51,10 +51,6 @@ def dev_impersonation_skips_db_writes(vk_user_id: int) -> bool:
     if not session:
         return False
 
-    def query(cur):
-        cur.execute("SELECT 1 FROM users WHERE phone = %s LIMIT 1", (session["phone"],))
-        return cur.fetchone() is not None
+    from utils import storage
 
-    from utils.postgres import run_db
-
-    return not run_db(query, commit=False)
+    return storage.fetch_row_by_phone(session["phone"]) is None

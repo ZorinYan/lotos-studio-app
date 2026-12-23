@@ -24,6 +24,9 @@ personal_acc_lotos/server/.env
 
 # User phones and sessions
 personal_acc_lotos/server/data/users.json
+personal_acc_lotos/server/data/*.sqlite
+personal_acc_lotos/server/data/*.sqlite-wal
+personal_acc_lotos/server/data/*.sqlite-shm
 
 # IDE / OS
 .idea/

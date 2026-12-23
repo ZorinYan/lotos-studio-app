@@ -5,5 +5,8 @@ dist/
 .env.production
 server/.env
 server/data/users.json
+server/data/*.sqlite
+server/data/*.sqlite-wal
+server/data/*.sqlite-shm
 *.log
 .DS_Store
