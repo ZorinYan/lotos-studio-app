@@ -264,10 +264,10 @@ def upsert_verified_user(
     *,
     allow_reclaim: bool = False,
 ) -> None:
-    """Привязывает телефон к vk_user_id после подтверждения (OTP).
+    """Привязывает телефон к vk_user_id перед установкой пароля.
 
-    allow_reclaim=True — после OTP можно перенести номер с другого VK
-    (смена аккаунта / сброс пароля). Старый password_hash не переносится.
+    allow_reclaim=True — можно перенести номер с другого VK.
+    Старый password_hash не переносится.
     """
 
     def mutate(cur):
@@ -285,11 +285,11 @@ def upsert_verified_user(
             if not allow_reclaim:
                 raise RuntimeError(
                     "Этот номер уже привязан к другому аккаунту VK. "
-                    "Войдите с того аккаунта или сбросьте пароль по коду из сообщения."
+                    "Войдите с того аккаунта VK, к которому номер уже привязан."
                 )
             cur.execute("DELETE FROM users WHERE vk_user_id = %s", (int(other["vk_user_id"]),))
 
-        # После OTP пароль сбрасываем — пользователь задаёт его заново.
+        # Пароль сбрасываем — пользователь задаёт его заново.
         cur.execute(
             """
             INSERT INTO users (vk_user_id, phone, client_name, logged_in, password_hash)

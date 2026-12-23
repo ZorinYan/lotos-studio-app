@@ -72,8 +72,8 @@ VITE_DEV_VK_USER_ID=230959721
 DEV_SKIP_OTP=true
 ```
 
-- `DEV_SKIP_OTP=true` — ваш VK id входит только по телефону (без OTP).
-- `DEV_SKIP_OTP=false` — полный OTP-флоу для теста (код в логе / на экране).
+- `DEV_SKIP_OTP=true` — ваш VK id входит только по телефону (без пароля).
+- `DEV_SKIP_OTP=false` — обычный вход: телефон, затем пароль.
 
 ## Структура
 

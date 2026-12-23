@@ -151,7 +151,7 @@ export async function requestVkNotificationsPermission(): Promise<boolean> {
   }
 }
 
-/** Push-уведомления VK (настройки), не путать с ЛС от сообщества для OTP. */
+/** Push-уведомления VK (настройки). */
 export async function setVkNotificationsEnabled(enabled: boolean): Promise<boolean> {
   if (!enabled) {
     sessionStorage.setItem(PUSH_NOTIFICATIONS_KEY, 'false')

@@ -2,15 +2,12 @@ import { FormItem, Input, ScreenSpinner, Snackbar } from '@vkontakte/vkui'
 import { useEffect, useState } from 'react'
 import {
   fetchBoot,
-  resetPasswordWithOtp,
-  sendOtp,
+  resetPassword,
   setPassword,
   submitPhone,
-  verifyOtp,
   verifyPassword,
   type AuthStep,
   type AuthSessionPayload,
-  type PhoneCheckResponse,
   type PublicConfig,
   type UserRole,
   type VerifyResponse,
@@ -18,7 +15,6 @@ import {
 import { setStaffPassword, verifyStaffPassword } from '../api/staff'
 import { ApiError } from '../api/client'
 import type { VkUser } from '../hooks/useVkApp'
-import { buildVkGroupMessagesUrl, openVkUrl } from '../vkBridge'
 import './AuthPage.css'
 
 type FlowStep = 'phone' | AuthStep
@@ -44,14 +40,11 @@ export function AuthPage({
   const [submitting, setSubmitting] = useState(false)
   const [config, setConfig] = useState<PublicConfig | null>(initialConfig)
   const [phoneInput, setPhoneInput] = useState('')
-  const [otpInput, setOtpInput] = useState('')
   const [passwordInput, setPasswordInput] = useState('')
   const [passwordConfirmInput, setPasswordConfirmInput] = useState('')
   const [verifiedPhone, setVerifiedPhone] = useState('')
   const [accountType, setAccountType] = useState<UserRole>('client')
   const [staffName, setStaffName] = useState<string | null>(null)
-  const [needAllowMessages, setNeedAllowMessages] = useState(false)
-  const [otpDevCode, setOtpDevCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(bootError ?? null)
 
   useEffect(() => {
@@ -67,15 +60,6 @@ export function AuthPage({
   function resetPasswordFields() {
     setPasswordInput('')
     setPasswordConfirmInput('')
-  }
-
-  function applyOtpStep(result: PhoneCheckResponse) {
-    setVerifiedPhone(result.phone)
-    setNeedAllowMessages(Boolean(result.needAllowMessages))
-    setOtpDevCode(result.otpDevCode ?? null)
-    setOtpInput(result.otpDevCode ?? '')
-    resetPasswordFields()
-    setStep('otp')
   }
 
   async function handlePhoneSubmit() {
@@ -95,10 +79,6 @@ export function AuthPage({
         })
         return
       }
-      if (result.step === 'otp') {
-        applyOtpStep(result)
-        return
-      }
       resetPasswordFields()
       setStep(result.step)
     } catch (err) {
@@ -112,67 +92,17 @@ export function AuthPage({
     }
   }
 
-  async function handleOtpSubmit() {
-    setSubmitting(true)
-    setError(null)
-    try {
-      const result = await verifyOtp(vkUser.id, verifiedPhone, otpInput)
-      if (result.needsPassword) {
-        resetPasswordFields()
-        setStep('setPassword')
-      } else {
-        await onAuthenticated(sessionFromVerify(result))
-      }
-    } catch (err) {
-      if (err instanceof ApiError && err.code === 'session_expired') {
-        setStep('phone')
-        setVerifiedPhone('')
-      }
-      setError(err instanceof ApiError ? err.message : 'Не удалось подтвердить код')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  async function handleResendOtp() {
-    setSubmitting(true)
-    setError(null)
-    try {
-      const result = await sendOtp(vkUser.id, verifiedPhone)
-      applyOtpStep(result)
-      if (!result.needAllowMessages) {
-        setError(null)
-      }
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Не удалось отправить код')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
   async function handleForgotPassword() {
     setSubmitting(true)
     setError(null)
     try {
-      const result = await resetPasswordWithOtp(vkUser.id, verifiedPhone)
-      applyOtpStep(result)
+      const result = await resetPassword(vkUser.id, verifiedPhone)
+      resetPasswordFields()
+      setStep(result.step === 'setPassword' ? 'setPassword' : result.step)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось начать сброс пароля')
     } finally {
       setSubmitting(false)
-    }
-  }
-
-  async function handleOpenGroupChat() {
-    const groupId = config?.vkGroupId
-    if (!groupId) {
-      setError('Не указан ID сообщества. Напишите студии в сообщения группы ВК.')
-      return
-    }
-    try {
-      await openVkUrl(buildVkGroupMessagesUrl(groupId))
-    } catch {
-      setError('Не удалось открыть чат. Напишите сообществу вручную в VK.')
     }
   }
 
@@ -268,7 +198,7 @@ export function AuthPage({
     }
   }
 
-  if (submitting && step !== 'phone' && step !== 'otp') {
+  if (submitting && step !== 'phone') {
     return (
       <div className="auth-page">
         <div className="auth-page__hero">
@@ -353,114 +283,6 @@ export function AuthPage({
         </form>
       )}
 
-      {step === 'otp' && (
-        <form
-          className="auth-page__card lotos-card"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (submitting || otpInput.trim().length !== 6) {
-              return
-            }
-            void handleOtpSubmit()
-          }}
-        >
-          <p className="auth-page__step">Шаг 2</p>
-          <h2 className="auth-page__section-title">Код из сообщения VK</h2>
-          {needAllowMessages ? (
-            <p className="auth-page__hint">
-              Напишите сообществу любое сообщение (например «Привет»), затем нажмите
-              «Отправить код» — код придёт в этот же чат.
-            </p>
-          ) : (
-            <p className="auth-page__hint">
-              Мы отправили 6-значный код в личные сообщения сообщества «{studioName}».
-            </p>
-          )}
-          {otpDevCode && (
-            <p className="auth-page__hint auth-page__hint--status">
-              Локальная разработка: код {otpDevCode}
-            </p>
-          )}
-          {error && (
-            <p className="auth-page__hint auth-page__hint--error" role="alert">
-              {error}
-            </p>
-          )}
-          {!needAllowMessages && (
-            <FormItem top="Код" htmlFor="otp-code">
-              <Input
-                id="otp-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="123456"
-                maxLength={6}
-                value={otpInput}
-                onChange={(event) =>
-                  setOtpInput(event.target.value.replace(/\D/g, '').slice(0, 6))
-                }
-                disabled={submitting}
-              />
-            </FormItem>
-          )}
-          <div className="auth-page__actions">
-            <button
-              type="button"
-              className="lotos-btn lotos-btn--secondary"
-              disabled={submitting}
-              onClick={() => {
-                setStep('phone')
-                setOtpInput('')
-                setNeedAllowMessages(false)
-                setOtpDevCode(null)
-              }}
-            >
-              Назад
-            </button>
-            {!needAllowMessages && (
-              <button
-                type="submit"
-                className="lotos-btn lotos-btn--primary"
-                style={{ flex: 1 }}
-                disabled={submitting || otpInput.trim().length !== 6}
-              >
-                {submitting ? 'Проверяем…' : 'Подтвердить'}
-              </button>
-            )}
-          </div>
-          {needAllowMessages && (
-            <>
-              <button
-                type="button"
-                className="lotos-btn lotos-btn--primary lotos-btn--stretched"
-                disabled={submitting}
-                onClick={() => void handleOpenGroupChat()}
-              >
-                Написать сообществу
-              </button>
-              <button
-                type="button"
-                className="lotos-btn lotos-btn--secondary lotos-btn--stretched auth-page__schedule-btn"
-                disabled={submitting}
-                onClick={() => void handleResendOtp()}
-              >
-                {submitting ? 'Отправляем…' : 'Я написал — отправить код'}
-              </button>
-            </>
-          )}
-          {!needAllowMessages && (
-            <button
-              type="button"
-              className="auth-page__link-btn"
-              disabled={submitting}
-              onClick={() => void handleResendOtp()}
-            >
-              Отправить код ещё раз
-            </button>
-          )}
-        </form>
-      )}
-
       {step === 'password' && (
         <form
           className="auth-page__card lotos-card"
@@ -527,7 +349,7 @@ export function AuthPage({
               void handleForgotPassword()
             }}
           >
-            {isStaffFlow ? 'Другой номер' : 'Забыли пароль? Получить код в VK'}
+            {isStaffFlow ? 'Другой номер' : 'Забыли пароль?'}
           </button>
         </form>
       )}
@@ -590,7 +412,7 @@ export function AuthPage({
         </form>
       )}
 
-      {error && step !== 'phone' && step !== 'otp' && (
+      {error && step !== 'phone' && (
         <Snackbar onClose={() => setError(null)} duration={5000}>
           {error}
         </Snackbar>

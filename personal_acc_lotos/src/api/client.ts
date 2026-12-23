@@ -1,7 +1,8 @@
 import { vkLaunchHeaders } from '../vkLaunch'
+import { resolveApiBase } from './apiBase'
 import { isSessionExpiredError, notifySessionExpired } from './session'
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? ''
+const API_BASE = resolveApiBase()
 export type ApiFetchOptions = RequestInit & {
   timeoutMs?: number
 }
@@ -87,8 +88,8 @@ export async function apiFetch<T>(path: string, init?: ApiFetchOptions): Promise
     }
     throw new ApiError(
       'network',
-      API_BASE.includes('onrender.com')
-        ? 'Не удалось связаться с API на Render. Без VPN домен onrender.com часто недоступен из РФ. Локально: npm run dev:api и пустой VITE_API_BASE.'
+      import.meta.env.PROD
+        ? 'Не удалось связаться с сервером студии. Подождите немного и обновите страницу.'
         : 'Не удалось связаться с API. Локально запустите npm run dev:api в отдельном терминале.',
     )
   } finally {

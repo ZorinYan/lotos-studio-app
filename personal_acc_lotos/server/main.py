@@ -15,10 +15,8 @@ from auth_service import (
     get_boot_state,
     get_auth_status,
     logout,
-    resend_otp,
     set_password,
     start_password_reset,
-    verify_otp,
     verify_password,
 )
 from staff_auth_service import (
@@ -136,12 +134,7 @@ class PhoneRequest(VkUserRequest):
     phone: str = Field(min_length=5, max_length=30)
 
 
-class OtpVerifyRequest(VkUserRequest):
-    phone: str = Field(min_length=11, max_length=11)
-    code: str = Field(min_length=4, max_length=8)
-
-
-class OtpPhoneRequest(VkUserRequest):
+class PasswordResetRequest(VkUserRequest):
     phone: str = Field(min_length=5, max_length=30)
 
 
@@ -343,62 +336,27 @@ def auth_phone(body: PhoneRequest, launch: dict[str, str] = Depends(vk_launch_fr
         "staffName": result.staff_name,
         "specialization": result.specialization,
         "positionTitle": result.position_title,
-        "needAllowMessages": result.need_allow_messages,
     }
-    if result.otp_dev_code:
-        payload["otpDevCode"] = result.otp_dev_code
     return payload
 
 
-def _otp_step_response(result) -> dict:
-    payload = {
-        "step": result.step,
-        "phone": result.phone,
-        "accountType": result.account_type,
-        "requiresSurname": result.requires_surname,
-        "phoneDisplay": result.phone_display,
-        "clientName": result.client_name,
-        "needAllowMessages": result.need_allow_messages,
-    }
-    if result.otp_dev_code:
-        payload["otpDevCode"] = result.otp_dev_code
-    return payload
-
-
-@app.post("/api/auth/otp/send")
-def auth_otp_send(body: OtpPhoneRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
-    _guard(body.vk_user_id, launch)
-    try:
-        result = resend_otp(body.vk_user_id, body.phone, _cfg())
-    except AuthError as error:
-        raise _handle_auth_error(error) from error
-    return _otp_step_response(result)
-
-
-@app.post("/api/auth/otp/reset")
-def auth_otp_reset(body: OtpPhoneRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
-    """Сброс пароля: отправить код в ЛС VK."""
+@app.post("/api/auth/password/reset")
+def auth_password_reset(
+    body: PasswordResetRequest,
+    launch: dict[str, str] = Depends(vk_launch_from_header),
+):
+    """Сброс пароля: после проверки номера можно задать новый."""
     _guard(body.vk_user_id, launch)
     try:
         result = start_password_reset(body.vk_user_id, body.phone, _cfg())
     except AuthError as error:
         raise _handle_auth_error(error) from error
-    return _otp_step_response(result)
-
-
-@app.post("/api/auth/otp/verify")
-def auth_otp_verify(body: OtpVerifyRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
-    _guard(body.vk_user_id, launch)
-    try:
-        result = verify_otp(body.vk_user_id, body.phone, body.code, _cfg())
-    except AuthError as error:
-        raise _handle_auth_error(error) from error
-
     return {
-        "success": True,
+        "step": result.step,
         "phone": result.phone,
+        "accountType": result.account_type,
+        "requiresSurname": result.requires_surname,
         "phoneDisplay": result.phone_display,
-        "needsPassword": result.needs_password,
         "clientName": result.client_name,
     }
 

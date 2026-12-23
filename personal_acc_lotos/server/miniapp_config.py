@@ -65,8 +65,8 @@ class MiniAppConfig:
     studio_latitude: float | None
     studio_longitude: float | None
     skip_vk_sign: bool
-    # Локально: для developer VK id вход только по телефону, без OTP/пароля.
-    # false — полный OTP-флоу (удобно тестировать). На проде держите false.
+    # Локально: для developer VK id вход только по телефону, без пароля.
+    # false — обычный вход с паролем. На проде держите false.
     dev_skip_otp: bool
 
 

@@ -6,7 +6,6 @@ from typing import Literal
 import requests
 
 from _lib_path import ensure_lib_path
-from auth_otp import clear_login_codes, send_login_code, verify_login_code
 from auth_password import hash_password, passwords_match, validate_password
 from miniapp_config import MiniAppConfig
 from yclients_adapter import (
@@ -41,7 +40,6 @@ def clear_pending_auth() -> None:
     with _pending_lock:
         _pending.clear()
     clear_pending_staff_auth()
-    clear_login_codes()
 
 
 @dataclass(frozen=True)
@@ -59,7 +57,7 @@ class AuthStatus:
 
 @dataclass(frozen=True)
 class PhoneCheckResult:
-    step: Literal["otp", "password", "authenticated", "setPassword"]
+    step: Literal["password", "authenticated", "setPassword"]
     phone: str
     account_type: Literal["client", "staff"] = "client"
     requires_surname: bool = False
@@ -68,8 +66,6 @@ class PhoneCheckResult:
     staff_name: str | None = None
     specialization: str | None = None
     position_title: str | None = None
-    need_allow_messages: bool = False
-    otp_dev_code: str | None = None
 
 
 @dataclass(frozen=True)
@@ -228,32 +224,23 @@ def _begin_staff_phone_login(
     )
 
 
-def _begin_otp_login(
+def _bind_phone_for_password(
     vk_user_id: int,
     phone: str,
     profile: dict,
-    config: MiniAppConfig,
-) -> PhoneCheckResult:
+) -> str:
+    client_name = format_client_name(profile)
+    try:
+        storage.upsert_verified_user(
+            vk_user_id,
+            phone,
+            client_name,
+            allow_reclaim=False,
+        )
+    except RuntimeError as error:
+        raise AuthError("phone_already_linked", str(error)) from error
     _remember_phone_step(vk_user_id, phone, profile)
-    ok, error_text, need_allow, dev_code = send_login_code(vk_user_id, phone, config)
-    if ok:
-        return PhoneCheckResult(
-            step="otp",
-            phone=phone,
-            phone_display=format_phone_display(phone),
-            client_name=format_client_name(profile),
-            need_allow_messages=False,
-            otp_dev_code=dev_code,
-        )
-    if need_allow:
-        return PhoneCheckResult(
-            step="otp",
-            phone=phone,
-            phone_display=format_phone_display(phone),
-            client_name=format_client_name(profile),
-            need_allow_messages=True,
-        )
-    raise AuthError("otp_send_failed", error_text or "Не удалось отправить код.")
+    return client_name
 
 
 def check_phone(vk_user_id: int, raw_phone: str, config: MiniAppConfig) -> PhoneCheckResult:
@@ -281,7 +268,7 @@ def check_phone(vk_user_id: int, raw_phone: str, config: MiniAppConfig) -> Phone
             f"Если вы ещё не записывались — оформите первую запись онлайн: {config.yclients_booking_url}",
         )
 
-    # DEV_SKIP_OTP=true + ваш VK id → вход только по номеру (без OTP/пароля).
+    # DEV_SKIP_OTP=true + ваш VK id → вход только по номеру (без пароля).
     if is_developer(vk_user_id) and config.dev_skip_otp:
         client_name = format_client_name(profile)
         set_dev_session(vk_user_id, phone, client_name)
@@ -293,11 +280,6 @@ def check_phone(vk_user_id: int, raw_phone: str, config: MiniAppConfig) -> Phone
             client_name=client_name,
         )
 
-    # DEV_SKIP_OTP=false + developer → всегда OTP (даже если пароль уже есть),
-    # чтобы можно было протестировать флоу на локалке.
-    if is_developer(vk_user_id) and not config.dev_skip_otp:
-        return _begin_otp_login(vk_user_id, phone, profile, config)
-
     if storage.has_password_for_phone(phone):
         _remember_phone_step(vk_user_id, phone, profile)
         return PhoneCheckResult(
@@ -307,25 +289,13 @@ def check_phone(vk_user_id: int, raw_phone: str, config: MiniAppConfig) -> Phone
             client_name=format_client_name(profile),
         )
 
-    return _begin_otp_login(vk_user_id, phone, profile, config)
-
-
-def resend_otp(vk_user_id: int, raw_phone: str, config: MiniAppConfig) -> PhoneCheckResult:
-    phone = normalize_phone(raw_phone)
-    if not phone:
-        raise AuthError("invalid_phone", "Некорректный номер телефона.")
-
-    profile = _take_phone_step(vk_user_id, phone)
-    if profile is None:
-        profile = _fetch_client_profile(phone, config)
-        if not profile:
-            raise AuthError(
-                "session_expired",
-                "Сессия входа истекла. Введите номер телефона ещё раз.",
-            )
-        _remember_phone_step(vk_user_id, phone, profile)
-
-    return _begin_otp_login(vk_user_id, phone, profile, config)
+    client_name = _bind_phone_for_password(vk_user_id, phone, profile)
+    return PhoneCheckResult(
+        step="setPassword",
+        phone=phone,
+        phone_display=format_phone_display(phone),
+        client_name=client_name,
+    )
 
 
 def start_password_reset(
@@ -333,7 +303,7 @@ def start_password_reset(
     raw_phone: str,
     config: MiniAppConfig,
 ) -> PhoneCheckResult:
-    """Сброс пароля: снова отправляем OTP на уже известный номер."""
+    """Сброс пароля: после проверки номера сразу задаём новый пароль."""
     phone = normalize_phone(raw_phone)
     if not phone:
         raise AuthError("invalid_phone", "Некорректный номер телефона.")
@@ -346,50 +316,12 @@ def start_password_reset(
             "client_not_found",
             "По этому номеру нет карточки в студии.",
         )
-    return _begin_otp_login(vk_user_id, phone, profile, config)
 
-
-def verify_otp(
-    vk_user_id: int,
-    phone: str,
-    raw_code: str,
-    config: MiniAppConfig,
-) -> VerifyResult:
-    normalized_phone = normalize_phone(phone)
-    if not normalized_phone:
-        raise AuthError("invalid_phone", "Некорректный номер телефона.")
-
-    ok, error_text = verify_login_code(vk_user_id, normalized_phone, raw_code)
-    if not ok:
-        raise AuthError("otp_verification_failed", error_text or "Неверный код.")
-
-    profile = _take_phone_step(vk_user_id, normalized_phone)
-    if profile is None:
-        profile = _fetch_client_profile(normalized_phone, config)
-    if not profile:
-        raise AuthError(
-            "session_expired",
-            "Сессия входа истекла. Введите номер телефона ещё раз.",
-        )
-
-    client_name = format_client_name(profile)
-    _forget_phone_step(vk_user_id)
-
-    try:
-        storage.upsert_verified_user(
-            vk_user_id,
-            normalized_phone,
-            client_name,
-            allow_reclaim=True,
-        )
-    except RuntimeError as error:
-        raise AuthError("phone_already_linked", str(error)) from error
-
-    # После OTP всегда просим задать/обновить пароль (первый вход или сброс).
-    return VerifyResult(
-        phone=normalized_phone,
-        phone_display=format_phone_display(normalized_phone),
-        needs_password=True,
+    client_name = _bind_phone_for_password(vk_user_id, phone, profile)
+    return PhoneCheckResult(
+        step="setPassword",
+        phone=phone,
+        phone_display=format_phone_display(phone),
         client_name=client_name,
     )
 
@@ -409,7 +341,7 @@ def verify_password(
     if not password_hash:
         raise AuthError(
             "password_not_set",
-            "Пароль ещё не задан. Подтвердите вход кодом из сообщения VK.",
+            "Пароль ещё не задан. Задайте его при первом входе.",
         )
 
     if not passwords_match(raw_password, str(password_hash)):
@@ -446,10 +378,20 @@ def set_password(
             hash_password(raw_password),
         )
     except LookupError:
-        raise AuthError(
-            "identity_not_verified",
-            "Сначала подтвердите номер кодом из сообщения VK.",
-        ) from None
+        profile = _take_phone_step(vk_user_id, normalized_phone)
+        if profile is None:
+            profile = _fetch_client_profile(normalized_phone, config)
+        if not profile:
+            raise AuthError(
+                "identity_not_verified",
+                "Сначала введите номер телефона ещё раз.",
+            ) from None
+        _bind_phone_for_password(vk_user_id, normalized_phone, profile)
+        storage.save_password(
+            vk_user_id,
+            normalized_phone,
+            hash_password(raw_password),
+        )
 
     return VerifyResult(
         phone=normalized_phone,

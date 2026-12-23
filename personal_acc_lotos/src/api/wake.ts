@@ -1,4 +1,6 @@
-const API_BASE = import.meta.env.VITE_API_BASE ?? ''
+import { resolveApiBase } from './apiBase'
+
+const API_BASE = resolveApiBase()
 
 /** Разбудить API на Render Free (лёгкий запрос без авторизации). */
 export async function wakeApi(timeoutMs = 90_000): Promise<void> {

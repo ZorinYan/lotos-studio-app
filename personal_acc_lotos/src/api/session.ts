@@ -10,7 +10,6 @@ let handlingSessionExpiry = false
 const SESSION_EXEMPT_PREFIXES = [
   '/api/auth/logout',
   '/api/auth/phone',
-  '/api/auth/otp',
   '/api/auth/password',
   '/api/staff/auth/password',
   '/api/staff/settings',
