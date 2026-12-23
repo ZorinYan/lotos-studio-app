@@ -1,6 +1,6 @@
 /**
  * Lotos Ink — design tokens
- * Направление: boutique wellness / ink + chalk / без «AI-cream + serif»
+ * Направление: boutique wellness / ink + chalk, раскладка ближе к iOS
  * Тема: data-lotos-theme на <html> (light | dark)
  */
 :root,
@@ -10,7 +10,6 @@
   --lotos-plum: #2f2329;
   --lotos-plum-soft: #4a3942;
   --lotos-plum-deep: #171214;
-  /* Чуть более нежный пыльно-розовый акцент — без «розового приложения» */
   --lotos-orchid: #b47986;
   --lotos-orchid-soft: #d4a8b0;
   --lotos-accent: #b47986;
@@ -21,16 +20,28 @@
   --lotos-cream: #f6f1f3;
   --lotos-sage: #6f8a7a;
 
-  /* Surfaces — тёплый мелово-розовый фон */
+  /* Surfaces */
   --lotos-bg: #f6f1f3;
   --lotos-bg-accent: #f0e6ea;
   --lotos-surface: #fffcfd;
   --lotos-surface-elevated: #ffffff;
+  --lotos-surface-muted: #f4ecef;
+  --lotos-fill: #1a1518;
+  --lotos-on-fill: #f7f3f4;
+  --lotos-solid: #2f2329;
+  --lotos-solid-soft: #4a3942;
+  --lotos-on-solid: #f7f3f4;
+  --lotos-on-solid-muted: rgba(247, 243, 244, 0.72);
   --lotos-border: rgba(90, 55, 65, 0.09);
   --lotos-border-strong: rgba(90, 55, 65, 0.15);
   --lotos-overlay: rgba(26, 21, 24, 0.48);
   --lotos-header-glass: rgba(246, 241, 243, 0.88);
-  --lotos-nav-glass: rgba(255, 252, 253, 0.94);
+  --lotos-nav-glass: rgba(255, 252, 253, 0.72);
+  --lotos-nav-edge: rgba(255, 255, 255, 0.85);
+  --lotos-nav-highlight: rgba(255, 255, 255, 0.9);
+  --lotos-nav-shadow: rgba(90, 45, 60, 0.1);
+  --lotos-nav-active: rgba(180, 121, 134, 0.13);
+  --lotos-nav-active-glow: rgba(180, 121, 134, 0.16);
 
   /* Text */
   --lotos-text: #1a1518;
@@ -46,6 +57,7 @@
   --lotos-warning: #a67a32;
   --lotos-info: #5f738c;
   --lotos-success-bg: rgba(79, 122, 92, 0.12);
+  --lotos-success-soft-bg: rgba(79, 122, 92, 0.12);
   --lotos-danger-bg: rgba(181, 74, 74, 0.12);
   --lotos-warning-bg: rgba(166, 122, 50, 0.12);
   --lotos-warning-text: #7a5a20;
@@ -53,6 +65,7 @@
   --lotos-plum-bg: rgba(180, 121, 134, 0.08);
   --lotos-danger-soft-bg: rgba(180, 121, 134, 0.12);
   --lotos-danger-soft-text: #7a3f4a;
+  --lotos-separator: rgba(90, 55, 65, 0.12);
 
   /* Components */
   --lotos-hero-orb: rgba(212, 160, 168, 0.28);
@@ -69,7 +82,6 @@
     #1a1518 55%,
     #3f3036 100%
   );
-  /* Hero ЛК всегда тёмный блок — текст светлый в обеих темах */
   --lotos-cabinet-text: #f7f3f4;
   --lotos-cabinet-text-muted: rgba(247, 243, 244, 0.72);
   --lotos-cabinet-avatar-bg: rgba(255, 255, 255, 0.1);
@@ -97,50 +109,50 @@
   --lotos-chip-active-bg: rgba(180, 121, 134, 0.12);
   --lotos-on-plum-badge-bg: rgba(255, 255, 255, 0.1);
   --lotos-on-plum-badge-border: rgba(255, 255, 255, 0.18);
-  --lotos-logout-bg: rgba(181, 74, 74, 0.1);
-  --lotos-logout-border: rgba(181, 74, 74, 0.24);
+  --lotos-logout-bg: var(--lotos-surface);
+  --lotos-logout-border: transparent;
   --lotos-logout-text: #943c3c;
   --lotos-btn-danger-gradient: linear-gradient(135deg, #8b3d4c 0%, #a65262 100%);
-  --lotos-btn-danger-shadow: 0 8px 20px rgba(139, 61, 76, 0.22);
+  --lotos-btn-danger-shadow: none;
   --lotos-field-hover: #efe4e8;
   --lotos-field-active: #e8d8de;
   --lotos-field-border-hover: rgba(90, 55, 65, 0.22);
-  --lotos-schedule-full-bg: linear-gradient(
-    160deg,
-    var(--lotos-surface-elevated) 0%,
-    var(--lotos-danger-soft-bg) 100%
-  );
+  --lotos-schedule-full-bg: var(--lotos-surface);
   --lotos-schedule-full-time-bg: var(--lotos-plum-bg);
 
-  /* Radius & shadow — меньше «пузырей», больше продукта */
-  --lotos-radius-sm: 8px;
+  /* Radius & shadow — iOS-like layout, прежняя палитра */
+  --lotos-radius-sm: 10px;
   --lotos-radius-md: 14px;
   --lotos-radius-lg: 20px;
   --lotos-radius-pill: 999px;
-  --lotos-shadow-sm: 0 1px 0 rgba(26, 21, 24, 0.04);
+  --lotos-shadow-sm: none;
   --lotos-shadow-md: 0 12px 40px rgba(26, 21, 24, 0.07);
-  --lotos-shadow-plum: 0 10px 28px rgba(26, 21, 24, 0.18);
+  --lotos-shadow-soft: none;
+  --lotos-shadow-plum: none;
+  --lotos-hairline: 0.5px solid var(--lotos-separator);
 
   /* Spacing */
   --lotos-space-xs: 6px;
   --lotos-space-sm: 10px;
   --lotos-space-md: 16px;
-  --lotos-space-lg: 24px;
-  --lotos-space-xl: 36px;
+  --lotos-space-lg: 22px;
+  --lotos-space-xl: 32px;
 
   /* Typography */
   --lotos-font-display: 'Unbounded', 'Arial Narrow', 'Segoe UI', sans-serif;
   --lotos-font-body: 'Onest', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-  --lotos-label: 11px;
+  --lotos-label: 13px;
   --lotos-caption: 13px;
+  --lotos-body-sm: 15px;
   --lotos-body: 15px;
   --lotos-title: 20px;
   --lotos-display: 30px;
 
   /* Motion */
-  --lotos-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --lotos-duration-fast: 0.16s;
-  --lotos-duration: 0.28s;
+  --lotos-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --lotos-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --lotos-duration-fast: 0.18s;
+  --lotos-duration: 0.32s;
 }
 
 [data-lotos-theme='dark'] {
@@ -161,11 +173,23 @@
   --lotos-bg-accent: #1e161a;
   --lotos-surface: #21181c;
   --lotos-surface-elevated: #2a2024;
+  --lotos-surface-muted: #2c2227;
+  --lotos-fill: #f0dce0;
+  --lotos-on-fill: #1a1518;
+  --lotos-solid: #3a2c32;
+  --lotos-solid-soft: #5a4450;
+  --lotos-on-solid: #f7f3f4;
+  --lotos-on-solid-muted: rgba(247, 243, 244, 0.72);
   --lotos-border: rgba(232, 200, 208, 0.1);
   --lotos-border-strong: rgba(232, 200, 208, 0.16);
   --lotos-overlay: rgba(0, 0, 0, 0.62);
   --lotos-header-glass: rgba(21, 16, 20, 0.9);
-  --lotos-nav-glass: rgba(33, 24, 28, 0.94);
+  --lotos-nav-glass: rgba(38, 28, 33, 0.72);
+  --lotos-nav-edge: rgba(255, 255, 255, 0.08);
+  --lotos-nav-highlight: rgba(255, 255, 255, 0.07);
+  --lotos-nav-shadow: rgba(0, 0, 0, 0.38);
+  --lotos-nav-active: rgba(224, 176, 184, 0.14);
+  --lotos-nav-active-glow: rgba(224, 176, 184, 0.18);
 
   --lotos-text: #f4ecef;
   --lotos-text-secondary: #c4b4ba;
@@ -179,6 +203,7 @@
   --lotos-warning: #d4a85a;
   --lotos-info: #8fa3be;
   --lotos-success-bg: rgba(143, 191, 152, 0.14);
+  --lotos-success-soft-bg: rgba(143, 191, 152, 0.14);
   --lotos-danger-bg: rgba(224, 122, 122, 0.14);
   --lotos-warning-bg: rgba(212, 168, 90, 0.14);
   --lotos-warning-text: #d4a85a;
@@ -186,6 +211,7 @@
   --lotos-plum-bg: rgba(224, 176, 184, 0.1);
   --lotos-danger-soft-bg: rgba(224, 122, 122, 0.12);
   --lotos-danger-soft-text: #f0a8a8;
+  --lotos-separator: rgba(232, 200, 208, 0.14);
 
   --lotos-hero-orb: rgba(224, 176, 184, 0.2);
   --lotos-cabinet-orb: rgba(224, 176, 184, 0.22);
@@ -213,22 +239,20 @@
   --lotos-chip-active-bg: rgba(224, 176, 184, 0.14);
   --lotos-on-plum-badge-bg: rgba(20, 16, 20, 0.2);
   --lotos-on-plum-badge-border: rgba(20, 16, 20, 0.3);
-  --lotos-logout-bg: rgba(224, 122, 122, 0.12);
-  --lotos-logout-border: rgba(224, 122, 122, 0.28);
+  --lotos-logout-bg: var(--lotos-surface);
+  --lotos-logout-border: transparent;
   --lotos-logout-text: #f0a8a8;
   --lotos-btn-danger-gradient: linear-gradient(135deg, #9a4560 0%, #b85a72 100%);
-  --lotos-btn-danger-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  --lotos-btn-danger-shadow: none;
   --lotos-field-hover: #2f272b;
   --lotos-field-active: #3a3135;
   --lotos-field-border-hover: rgba(255, 255, 255, 0.2);
-  --lotos-schedule-full-bg: linear-gradient(
-    160deg,
-    var(--lotos-surface-elevated) 0%,
-    var(--lotos-danger-soft-bg) 100%
-  );
+  --lotos-schedule-full-bg: var(--lotos-surface);
   --lotos-schedule-full-time-bg: var(--lotos-danger-soft-bg);
 
-  --lotos-shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.04);
+  --lotos-shadow-sm: none;
   --lotos-shadow-md: 0 12px 40px rgba(0, 0, 0, 0.4);
-  --lotos-shadow-plum: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --lotos-shadow-soft: none;
+  --lotos-shadow-plum: none;
+  --lotos-hairline: 0.5px solid var(--lotos-separator);
 }

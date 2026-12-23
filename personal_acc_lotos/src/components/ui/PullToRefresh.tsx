@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { tapSelection } from '../../vkBridge'
+import { LotosMark } from './LotosMark'
 import './PullToRefresh.css'
 
 type PullToRefreshProps = {
@@ -52,7 +54,6 @@ export function PullToRefresh({
   const trackRef = useRef<HTMLDivElement>(null)
   const indicatorRef = useRef<HTMLDivElement>(null)
   const spinnerRef = useRef<HTMLSpanElement>(null)
-  const labelRef = useRef<HTMLSpanElement>(null)
 
   const startYRef = useRef(0)
   const pullingRef = useRef(false)
@@ -81,9 +82,9 @@ export function PullToRefresh({
       track.style.transform = `translate3d(0, ${REFRESH_HOLD}px, 0)`
       indicator.style.opacity = '1'
       indicator.style.transform = 'translate3d(-50%, 0, 0) scale(1)'
-      if (labelRef.current) labelRef.current.textContent = 'Обновляем…'
       if (spinnerRef.current) {
         spinnerRef.current.style.transform = ''
+        spinnerRef.current.style.setProperty('--p', '1')
         spinnerRef.current.classList.add('pull-to-refresh__spinner--spin')
       }
     } else if (!pullingRef.current) {
@@ -107,7 +108,6 @@ export function PullToRefresh({
       const track = trackRef.current
       const indicator = indicatorRef.current
       const spinner = spinnerRef.current
-      const label = labelRef.current
       if (!track || !indicator) return
 
       const progress = Math.min(distance / THRESHOLD, 1)
@@ -122,11 +122,13 @@ export function PullToRefresh({
       indicator.style.transform = `translate3d(-50%, 0, 0) scale(${0.86 + progress * 0.14})`
 
       if (spinner) {
-        spinner.style.transform = `rotate(${progress * 300}deg)`
-        spinner.classList.toggle('pull-to-refresh__spinner--ready', progress >= 1)
-      }
-      if (label) {
-        label.textContent = progress >= 1 ? 'Отпустите' : 'Потяните'
+        const ready = progress >= 1
+        spinner.style.setProperty('--p', String(progress))
+        spinner.style.transform = `scale(${0.72 + progress * 0.28}) rotate(${(1 - progress) * -40}deg)`
+        if (ready && !spinner.classList.contains('pull-to-refresh__spinner--ready')) {
+          tapSelection()
+        }
+        spinner.classList.toggle('pull-to-refresh__spinner--ready', ready)
       }
     }
 
@@ -204,7 +206,6 @@ export function PullToRefresh({
         if (spinnerRef.current) {
           spinnerRef.current.classList.add('pull-to-refresh__spinner--spin')
         }
-        if (labelRef.current) labelRef.current.textContent = 'Обновляем…'
         void onRefreshRef.current()
         return
       }
@@ -229,9 +230,14 @@ export function PullToRefresh({
   return (
     <div ref={rootRef} className="pull-to-refresh">
       <div ref={indicatorRef} className="pull-to-refresh__indicator" aria-hidden="true">
-        <span ref={spinnerRef} className="pull-to-refresh__spinner" />
-        <span ref={labelRef} className="pull-to-refresh__label">
-          Потяните
+        <span ref={spinnerRef} className="pull-to-refresh__spinner">
+          <span className="pull-to-refresh__ring" />
+          <LotosMark size={21} bloom={false} className="pull-to-refresh__lotus" />
+          <LotosMark
+            size={21}
+            bloom={false}
+            className="pull-to-refresh__lotus pull-to-refresh__lotus--fill"
+          />
         </span>
       </div>
       <div ref={trackRef} className="pull-to-refresh__track">

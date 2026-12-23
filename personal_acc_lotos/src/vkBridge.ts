@@ -170,6 +170,17 @@ if (shouldInitEarly()) {
   sendVkInit()
 }
 
+/** Лёгкий тактильный отклик (только в мобильных клиентах VK). */
+export function tapSelection(): void {
+  if (import.meta.env.VITE_SKIP_VK_BRIDGE === 'true' || !isVkEnvironment()) return
+  bridge.send('VKWebAppTapticSelectionChanged').catch(() => {})
+}
+
+export function tapSuccess(): void {
+  if (import.meta.env.VITE_SKIP_VK_BRIDGE === 'true' || !isVkEnvironment()) return
+  bridge.send('VKWebAppTapticNotificationOccurred', { type: 'success' }).catch(() => {})
+}
+
 export async function openVkUrl(url: string): Promise<void> {
   if (!url) return
 

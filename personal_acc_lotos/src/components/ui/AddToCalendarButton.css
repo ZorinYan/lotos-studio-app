@@ -38,5 +38,5 @@
 .calendar-btn__error {
   margin: 8px 0 0;
   font-size: var(--lotos-caption);
-  color: #a64d63;
+  color: var(--lotos-danger);
 }

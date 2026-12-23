@@ -1,0 +1,48 @@
+.lotos-mark {
+  display: block;
+  flex-shrink: 0;
+  background: linear-gradient(
+    180deg,
+    var(--lotos-orchid-soft) 0%,
+    var(--lotos-orchid) 52%,
+    color-mix(in srgb, var(--lotos-orchid) 72%, var(--lotos-solid)) 100%
+  );
+  -webkit-mask: url('/lotos-mark.png') center / contain no-repeat;
+  mask: url('/lotos-mark.png') center / contain no-repeat;
+}
+
+.lotos-mark--bloom {
+  animation:
+    lotos-logo-bloom 0.9s var(--lotos-ease-out) both,
+    lotos-mark-breathe 2.8s var(--lotos-ease-out) 0.95s infinite;
+}
+
+@keyframes lotos-logo-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.78) translateY(10px);
+    filter: blur(1.5px);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes lotos-mark-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.035);
+    opacity: 0.92;
+  }
+}

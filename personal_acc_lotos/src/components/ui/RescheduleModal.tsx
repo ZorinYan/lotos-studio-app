@@ -5,6 +5,7 @@ import { useModalOverlay } from '../../hooks/useModalOverlay'
 import type { RescheduleResult, RescheduleSlotsData } from '../../types/records'
 import type { ScheduleClass } from '../../types/schedule'
 import { ScheduleClassCard } from './ScheduleClassCard'
+import { SuccessBurst } from './SuccessBurst'
 import './RescheduleModal.css'
 
 type ModalMode = 'pick' | 'confirm' | 'success'
@@ -70,7 +71,7 @@ export function RescheduleModal({
         disabled={submitting}
       />
       <div ref={sheetRef} className="reschedule-modal__sheet lotos-modal__sheet lotos-card">
-        <div className="reschedule-modal__handle" aria-hidden="true" />
+        <div className="reschedule-modal__handle" data-sheet-handle aria-hidden="true" />
         <button
           type="button"
           className="reschedule-modal__close"
@@ -83,7 +84,7 @@ export function RescheduleModal({
 
         {mode === 'success' && result ? (
           <div className="reschedule-modal__success">
-            <div className="reschedule-modal__success-icon" aria-hidden="true">✓</div>
+            <SuccessBurst />
             <h2 className="reschedule-modal__success-title">Запись перенесена</h2>
             <p className="reschedule-modal__success-text">{result.message}</p>
             {result.partial && result.warning && (

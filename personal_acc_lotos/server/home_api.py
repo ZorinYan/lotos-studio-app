@@ -17,6 +17,7 @@ from client_cache import (
     get_cached_home,
     set_cached_home,
 )
+from home_for_you import build_for_you, build_studio_route_url
 from rebook_api import rebook_preview
 from yclients_adapter import (
     YClientsError,
@@ -39,7 +40,7 @@ def load_home(
 ) -> dict:
     if not force_refresh:
         cached = get_cached_home(vk_user_id)
-        if cached is not None:
+        if cached is not None and "forYou" in cached:
             return merge_fresh_abonements(cached, vk_user_id, config)
 
     phone = storage.get_phone(vk_user_id)
@@ -79,11 +80,12 @@ def load_home(
         for item in fetch_abonements_fresh(yclients, phone)
     ]
     primary_abonement = pick_primary_abonement(abonements)
-    next_record = None
-    for raw in data.upcoming_records:
-        if is_upcoming(raw):
-            next_record = serialize_record(raw)
-            break
+    upcoming_records = [
+        serialize_record(raw)
+        for raw in data.upcoming_records
+        if is_upcoming(raw)
+    ]
+    next_record = upcoming_records[0] if upcoming_records else None
 
     visit_history = []
     recent_visits = []
@@ -132,10 +134,20 @@ def load_home(
     except Exception:
         rhythm_plan = None
 
+    for_you = build_for_you(
+        vk_user_id,
+        phone,
+        yclients,
+        upcoming_records=data.upcoming_records,
+        recent_visits=data.recent_visits,
+        use_cache=not force_refresh,
+    )
+
     payload = {
         "studioName": config.studio_name,
         "abonement": primary_abonement,
         "nextRecord": next_record,
+        "upcomingRecords": upcoming_records,
         "alerts": build_home_alerts(
             primary_abonement,
             profile=data.profile,
@@ -144,6 +156,8 @@ def load_home(
         "rhythmPlan": rhythm_plan,
         "isFirstVisit": is_first_time_client(data.profile),
         "rebook": rebook_preview(vk_user_id, config, force_refresh=force_refresh),
+        "forYou": for_you,
+        "routeUrl": build_studio_route_url(config),
     }
     set_cached_home(vk_user_id, payload)
     return payload

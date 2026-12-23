@@ -1,7 +1,7 @@
 .lotos-skeleton {
   position: relative;
   overflow: hidden;
-  background: var(--lotos-blush);
+  background: color-mix(in srgb, var(--lotos-orchid) 10%, var(--lotos-blush));
   border-radius: var(--lotos-radius-sm);
 }
 
@@ -11,19 +11,23 @@
   inset: 0;
   transform: translateX(-100%);
   background: linear-gradient(
-    90deg,
+    105deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.35) 50%,
+    color-mix(in srgb, var(--lotos-orchid-soft) 38%, transparent) 46%,
+    color-mix(in srgb, #fff 42%, transparent) 50%,
+    color-mix(in srgb, var(--lotos-orchid-soft) 22%, transparent) 54%,
     transparent 100%
   );
-  animation: lotos-skeleton-shimmer 1.4s ease-in-out infinite;
+  animation: lotos-skeleton-shimmer 1.7s var(--lotos-ease-out) infinite;
 }
 
 [data-lotos-theme='dark'] .lotos-skeleton::after {
   background: linear-gradient(
-    90deg,
+    105deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.08) 50%,
+    rgba(224, 176, 184, 0.08) 46%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(224, 176, 184, 0.06) 54%,
     transparent 100%
   );
 }
@@ -35,8 +39,8 @@
 }
 
 .lotos-skeleton--card {
-  border-radius: var(--lotos-radius-md);
-  border: 1px solid var(--lotos-border);
+  border-radius: var(--lotos-radius-lg);
+  border: none;
 }
 
 .lotos-skeleton-block {
@@ -44,13 +48,22 @@
   gap: var(--lotos-space-md);
 }
 
-.home-skeleton__hero {
+.lotos-skeleton-stack {
   display: grid;
-  gap: 10px;
-  justify-items: center;
-  margin-bottom: var(--lotos-space-xl);
-  padding: var(--lotos-space-lg) 0;
+  gap: var(--lotos-space-md);
 }
+
+.lotos-skeleton-stack > * {
+  animation: lotos-reveal-up 0.38s var(--lotos-ease-out) both;
+}
+
+.lotos-skeleton-stack > *:nth-child(1) { animation-delay: 0ms; }
+.lotos-skeleton-stack > *:nth-child(2) { animation-delay: 55ms; }
+.lotos-skeleton-stack > *:nth-child(3) { animation-delay: 110ms; }
+.lotos-skeleton-stack > *:nth-child(4) { animation-delay: 165ms; }
+.lotos-skeleton-stack > *:nth-child(5) { animation-delay: 220ms; }
+.lotos-skeleton-stack > *:nth-child(6) { animation-delay: 275ms; }
+.lotos-skeleton-stack > *:nth-child(7) { animation-delay: 330ms; }
 
 .home-skeleton__card {
   height: 140px;
@@ -60,32 +73,31 @@
   height: 180px;
 }
 
-.home-skeleton__carousel {
-  height: 220px;
-}
-
 .schedule-skeleton__chip-row {
   display: flex;
   gap: 8px;
   overflow: hidden;
-  margin-bottom: var(--lotos-space-md);
 }
 
 .schedule-skeleton__chip {
   width: 72px;
-  height: 36px;
+  height: 42px;
   flex-shrink: 0;
-  border-radius: var(--lotos-radius-pill);
+  border-radius: var(--lotos-radius-md);
 }
 
 .schedule-skeleton__card {
   height: 108px;
 }
 
+.cabinet-skeleton__hint {
+  padding: var(--lotos-space-md) 0 0;
+}
+
 .cabinet-skeleton__hero {
-  height: 168px;
-  border-radius: var(--lotos-radius-lg);
-  margin-bottom: var(--lotos-space-lg);
+  height: 148px;
+  margin: 12px 0 0;
+  border-radius: 22px;
 }
 
 .cabinet-skeleton__stat-row {
@@ -108,4 +120,8 @@
 
 .settings-skeleton__section--tall {
   height: 180px;
+}
+
+.staff-home-skeleton {
+  padding: var(--lotos-space-md);
 }

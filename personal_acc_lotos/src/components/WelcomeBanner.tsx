@@ -3,11 +3,10 @@ import './WelcomeBanner.css'
 
 type WelcomeBannerProps = {
   clientName: string | null
-  studioName: string
   onClose: () => void
 }
 
-export function WelcomeBanner({ clientName, studioName, onClose }: WelcomeBannerProps) {
+export function WelcomeBanner({ clientName, onClose }: WelcomeBannerProps) {
   useModalOverlay(onClose, undefined, { swipeToClose: false })
   const firstName = clientName?.split(' ')[0]
   const greeting = firstName ? `${firstName}, добро пожаловать!` : 'Добро пожаловать!'
@@ -21,8 +20,8 @@ export function WelcomeBanner({ clientName, studioName, onClose }: WelcomeBanner
         onClick={onClose}
       />
       <div className="welcome-banner__card">
-        <div className="welcome-banner__glow" aria-hidden="true" />
-        <p className="welcome-banner__eyebrow">Мой Lotos · {studioName}</p>
+        <div className="welcome-banner__handle" aria-hidden="true" />
+        <p className="welcome-banner__eyebrow">Мой Lotos</p>
         <h2 id="welcome-banner-title" className="welcome-banner__title">{greeting}</h2>
         <p className="welcome-banner__text">
           Расписание, запись на занятия и абонемент — в одном спокойном кабинете студии.

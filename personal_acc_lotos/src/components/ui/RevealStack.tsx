@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import './PullToRefresh.css'
 
 type RevealStackProps = {
   children: ReactNode
@@ -8,6 +7,7 @@ type RevealStackProps = {
 }
 
 const STEP_MS = 70
+const MAX_STAGGER_INDEX = 7
 
 export function RevealStack({ children, className = '' }: RevealStackProps) {
   const items = useMemo(() => {
@@ -21,7 +21,11 @@ export function RevealStack({ children, className = '' }: RevealStackProps) {
         <div
           key={index}
           className="lotos-reveal"
-          style={{ animationDelay: `${index * STEP_MS}ms` } as CSSProperties}
+          style={
+            {
+              animationDelay: `${Math.min(index, MAX_STAGGER_INDEX) * STEP_MS}ms`,
+            } as CSSProperties
+          }
         >
           {child}
         </div>

@@ -1,15 +1,13 @@
 .first-visit {
   padding: var(--lotos-space-md);
-  margin-bottom: var(--lotos-space-md);
 }
 
 .first-visit__eyebrow {
   margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--lotos-text-secondary);
+  font-size: var(--lotos-label);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--lotos-orchid);
 }
 
 .first-visit__title {

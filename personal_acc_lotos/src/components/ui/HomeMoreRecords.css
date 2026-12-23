@@ -1,0 +1,28 @@
+.home-more-records__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--lotos-space-md);
+}
+
+.home-more-records__title {
+  margin: 0;
+}
+
+.home-more-records__link {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--lotos-orchid);
+  font-family: var(--lotos-font-body);
+  font-size: var(--lotos-caption);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.home-more-records__list {
+  display: grid;
+  gap: 0;
+}

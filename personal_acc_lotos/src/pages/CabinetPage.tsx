@@ -12,17 +12,20 @@ import {
 import { AppHeader } from '../components/AppHeader'
 import { AbonementCard } from '../components/ui/AbonementCard'
 import { AbonementModal } from '../components/ui/AbonementModal'
+import { LotosMark } from '../components/ui/LotosMark'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { RecordCard } from '../components/ui/RecordCard'
 import { RecordModal } from '../components/ui/RecordModal'
 import { PracticeSection } from '../components/ui/PracticeSection'
 import { StatTile } from '../components/ui/StatTile'
 import { VisitRow } from '../components/ui/VisitRow'
+import { RevealStack } from '../components/ui/RevealStack'
 import { CabinetPageSkeleton } from '../components/ui/skeletons/PageSkeletons'
 import type { CabinetAbonement, CabinetData } from '../types/cabinet'
 import type { UserRecord } from '../types/records'
 import { formatMoney } from '../utils/format'
 import { buildPracticeDashboard } from '../utils/practiceAnalytics'
+import { TAB_SNACKBAR_OFFSET } from '../uiOffsets'
 import './CabinetPage.css'
 
 type CabinetPageProps = {
@@ -135,91 +138,97 @@ export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: Cab
 
       <PullToRefresh onRefresh={() => load(true)} refreshing={refreshing}>
       <div className="cabinet-page__content">
-        <section className="cabinet-hero">
-          <div className="cabinet-hero__glow" aria-hidden="true" />
-          <div className="cabinet-hero__inner">
-            <div className="cabinet-hero__avatar" aria-hidden="true">
-              {(profile.name.trim().charAt(0) || 'Л').toUpperCase()}
+        <RevealStack>
+          <section className="cabinet-hero">
+            <div className="cabinet-hero__glow" aria-hidden="true" />
+            <LotosMark size={92} bloom={false} className="cabinet-hero__mark" />
+            <div className="cabinet-hero__inner">
+              <div className="cabinet-hero__avatar" aria-hidden="true">
+                {(profile.name.trim().charAt(0) || 'Л').toUpperCase()}
+              </div>
+              <div className="cabinet-hero__text">
+                <h2 className="cabinet-hero__name">{profile.name}</h2>
+                <p className="cabinet-hero__phone">{profile.phoneDisplay}</p>
+              </div>
             </div>
-            <div className="cabinet-hero__text">
-              <p className="cabinet-hero__eyebrow">Личный кабинет</p>
-              <h2 className="cabinet-hero__name">{profile.name}</h2>
-              <p className="cabinet-hero__phone">{profile.phoneDisplay}</p>
-            </div>
-          </div>
-          <p className="cabinet-hero__greeting">
-            {firstName ? `${firstName}, рады видеть вас в студии` : 'Рады видеть вас в студии'}
-          </p>
-        </section>
-
-        <PracticeSection data={practice} />
-
-        {(profile.spent > 0 || profile.discount > 0) && (
-          <section className="cabinet-section cabinet-section--compact">
-            <div className="cabinet-stats">
-              {profile.spent > 0 && (
-                <StatTile label="Оплачено всего" value={formatMoney(profile.spent)} />
-              )}
-              {profile.discount > 0 && (
-                <StatTile label="Персональная скидка" value={`${profile.discount}%`} />
-              )}
-            </div>
-          </section>
-        )}
-
-        <section className="cabinet-section">
-          <h3 className="lotos-section-title">Абонементы</h3>
-          {abonements.length === 0 ? (
-            <div className="lotos-empty lotos-card">Нет абонементов</div>
-          ) : (
-            <div className="cabinet-stack">
-              {abonements.map((item, index) => (
-                <AbonementCard
-                  key={`${item.id ?? item.number}-${index}`}
-                  item={item}
-                  onClick={() => setSelectedAbonement(item)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="cabinet-section">
-          <div className="cabinet-section__head">
-            <h3 className="lotos-section-title cabinet-section__title">Ближайшие записи</h3>
-            {upcomingRecords.length > 0 && (
-              <button type="button" className="cabinet-section__link" onClick={onOpenRecords}>
-                Все записи
-              </button>
+            {practice.tenureLine ? (
+              <p className="cabinet-hero__pill">{practice.tenureLine}</p>
+            ) : (
+              <p className="cabinet-hero__greeting">
+                {firstName ? `${firstName}, рады видеть вас в студии` : 'Рады видеть вас в студии'}
+              </p>
             )}
-          </div>
-          {upcomingRecords.length === 0 ? (
-            <div className="lotos-empty lotos-card">Пока нет предстоящих занятий</div>
-          ) : (
-            <div className="cabinet-stack">
-              {upcomingRecords.map((record) => (
-                <RecordCard
-                  key={record.id}
-                  record={record}
-                  onClick={() => setSelectedRecord(record)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+          </section>
 
-        <section className="cabinet-section">
-          <h3 className="lotos-section-title">Недавние посещения</h3>
-          {recentVisits.length === 0 ? (
-            <div className="lotos-empty lotos-card">История пока пуста</div>
-          ) : (
-            <div className="cabinet-visits lotos-card">
-              {recentVisits.map((visit, index) => (
-                <VisitRow key={`${visit.date}-${index}`} visit={visit} />
-              ))}
-            </div>
+          <PracticeSection data={practice} />
+
+          {(profile.spent > 0 || profile.discount > 0) && (
+            <section className="cabinet-section cabinet-section--compact">
+              <div className="cabinet-stats">
+                {profile.spent > 0 && (
+                  <StatTile label="Оплачено всего" value={formatMoney(profile.spent)} />
+                )}
+                {profile.discount > 0 && (
+                  <StatTile label="Персональная скидка" value={`${profile.discount}%`} />
+                )}
+              </div>
+            </section>
           )}
-        </section>
+
+          <section className="cabinet-section">
+            <h3 className="lotos-section-title">Абонементы</h3>
+            {abonements.length === 0 ? (
+              <div className="lotos-empty lotos-card">Нет абонементов</div>
+            ) : (
+              <div className="cabinet-stack">
+                {abonements.map((item, index) => (
+                  <AbonementCard
+                    key={`${item.id ?? item.number}-${index}`}
+                    item={item}
+                    onClick={() => setSelectedAbonement(item)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="cabinet-section">
+            <div className="cabinet-section__head">
+              <h3 className="lotos-section-title cabinet-section__title">Ближайшие записи</h3>
+              {upcomingRecords.length > 0 && (
+                <button type="button" className="cabinet-section__link" onClick={onOpenRecords}>
+                  Все записи
+                </button>
+              )}
+            </div>
+            {upcomingRecords.length === 0 ? (
+              <div className="lotos-empty lotos-card">Пока нет предстоящих занятий</div>
+            ) : (
+              <div className="cabinet-stack">
+                {upcomingRecords.map((record) => (
+                  <RecordCard
+                    key={record.id}
+                    record={record}
+                    onClick={() => setSelectedRecord(record)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="cabinet-section">
+            <h3 className="lotos-section-title">Недавние посещения</h3>
+            {recentVisits.length === 0 ? (
+              <div className="lotos-empty lotos-card">История пока пуста</div>
+            ) : (
+              <div className="cabinet-visits lotos-card">
+                {recentVisits.map((visit, index) => (
+                  <VisitRow key={`${visit.date}-${index}`} visit={visit} />
+                ))}
+              </div>
+            )}
+          </section>
+        </RevealStack>
       </div>
       </PullToRefresh>
 
@@ -243,7 +252,7 @@ export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: Cab
       )}
 
       {error && (
-        <Snackbar onClose={() => setError(null)} duration={5000}>
+        <Snackbar onClose={() => setError(null)} duration={5000} offsetY={TAB_SNACKBAR_OFFSET}>
           {error}
         </Snackbar>
       )}

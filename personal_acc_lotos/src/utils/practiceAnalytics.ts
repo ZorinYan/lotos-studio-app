@@ -75,6 +75,12 @@ function parseIsoDate(raw: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
+function formatCompactWeekLabel(date: Date): string {
+  const day = date.getDate()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  return `${day}.${month}`
+}
+
 function isoFromDate(date: Date): string {
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')
@@ -250,7 +256,7 @@ export function buildWeeklyStrip(visits: PracticeVisit[], weeks = 8): WeeklyStri
       count += perDay.get(isoFromDate(day)) ?? 0
     }
 
-    const label = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).format(weekStart)
+    const label = formatCompactWeekLabel(weekStart)
     const level: 0 | 1 | 2 = count === 0 ? 0 : count === 1 ? 1 : 2
 
     buckets.push({

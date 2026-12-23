@@ -1,0 +1,104 @@
+.lotos-splash {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 24px calc(32px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  text-align: center;
+}
+
+.lotos-splash__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.lotos-splash__orb--a {
+  top: 12%;
+  left: -18%;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, var(--lotos-hero-orb) 0%, transparent 68%);
+  animation: lotos-orb-drift 10s ease-in-out infinite alternate;
+}
+
+.lotos-splash__orb--b {
+  right: -16%;
+  bottom: 14%;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, var(--lotos-cabinet-orb) 0%, transparent 70%);
+  animation: lotos-orb-drift 12s ease-in-out infinite alternate-reverse;
+}
+
+.lotos-splash__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 118px;
+  margin-bottom: 16px;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--lotos-surface-elevated) 72%, transparent);
+  box-shadow: var(--lotos-shadow-soft);
+  animation: lotos-fade-in 0.4s var(--lotos-ease-out) both;
+}
+
+.lotos-splash__brand {
+  position: relative;
+  margin: 0 0 8px;
+  font-size: var(--lotos-label);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lotos-orchid);
+  animation: lotos-reveal-up 0.4s var(--lotos-ease-out) 0.18s both;
+}
+
+.lotos-splash__label {
+  position: relative;
+  margin: 0 0 22px;
+  font-size: var(--lotos-body);
+  color: var(--lotos-text-secondary);
+  animation: lotos-reveal-up 0.4s var(--lotos-ease-out) 0.28s both;
+}
+
+.lotos-splash__bar {
+  position: relative;
+  width: 92px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lotos-orchid) 18%, var(--lotos-border));
+  animation: lotos-fade-in 0.4s var(--lotos-ease-out) 0.36s both;
+}
+
+.lotos-splash__bar span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--lotos-orchid), transparent);
+  animation: lotos-splash-bar 1.15s var(--lotos-ease-out) infinite;
+}
+
+@keyframes lotos-splash-bar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes lotos-orb-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(18px, 12px, 0);
+  }
+}

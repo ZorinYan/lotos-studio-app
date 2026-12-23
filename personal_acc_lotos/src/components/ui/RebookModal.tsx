@@ -34,7 +34,7 @@ export function RebookModal({
       <div className="rebook-modal lotos-modal" role="dialog" aria-modal="true" aria-labelledby="rebook-modal-title">
         <button type="button" className="rebook-modal__backdrop" aria-label="Закрыть" onClick={onClose} />
         <div ref={sheetRef} className="rebook-modal__sheet lotos-modal__sheet lotos-card">
-          <div className="rebook-modal__handle" aria-hidden="true" />
+          <div className="rebook-modal__handle" data-sheet-handle aria-hidden="true" />
           <button type="button" className="rebook-modal__close" onClick={onClose} aria-label="Закрыть">
             ×
           </button>

@@ -1,17 +1,14 @@
 .home-rhythm {
   display: grid;
   gap: 8px;
-  padding: var(--lotos-space-md);
-  margin-bottom: var(--lotos-space-md);
+  padding: var(--lotos-space-lg);
 }
 
 .home-rhythm__eyebrow {
   margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--lotos-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lotos-orchid);
 }
 
 .home-rhythm__title {

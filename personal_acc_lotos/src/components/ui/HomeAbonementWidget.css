@@ -3,10 +3,10 @@
   width: 100%;
   margin: 0;
   padding: var(--lotos-space-lg);
-  border: 1px solid var(--lotos-border);
-  border-radius: var(--lotos-radius-md);
-  background: var(--lotos-widget-gradient);
-  box-shadow: var(--lotos-shadow-sm);
+  border: none;
+  border-radius: var(--lotos-radius-lg);
+  background: var(--lotos-surface);
+  box-shadow: none;
   text-align: left;
   cursor: pointer;
   font: inherit;
@@ -35,8 +35,7 @@
 .home-abonement__eyebrow {
   margin: 0 0 4px;
   font-size: var(--lotos-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--lotos-orchid);
 }
 
@@ -78,8 +77,8 @@
   height: 44px;
   padding: 0 8px;
   border-radius: 14px;
-  background: var(--lotos-ink);
-  color: var(--lotos-text-on-plum);
+  background: var(--lotos-fill);
+  color: var(--lotos-on-fill);
   font-family: var(--lotos-font-display);
   font-size: 20px;
   font-weight: 500;
@@ -119,8 +118,8 @@
 }
 
 .home-abonement__status--issued {
-  background: rgba(212, 168, 75, 0.16);
-  color: #b8860b;
+  background: var(--lotos-warning-bg);
+  color: var(--lotos-warning-text);
 }
 
 .home-abonement__status--frozen {

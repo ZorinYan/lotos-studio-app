@@ -72,8 +72,7 @@
 .home-studio-place__label {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   color: var(--lotos-text-muted);
 }
 

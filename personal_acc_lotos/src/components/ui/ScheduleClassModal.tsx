@@ -11,6 +11,7 @@ import { useModalOverlay } from '../../hooks/useModalOverlay'
 import type { BookScheduleResult, BookingEligibility, ScheduleClass } from '../../types/schedule'
 import { formatMoney } from '../../utils/format'
 import { AddToCalendarButton } from './AddToCalendarButton'
+import { SuccessBurst } from './SuccessBurst'
 import './ScheduleClassModal.css'
 
 type ModalMode = 'details' | 'guest' | 'confirm' | 'success'
@@ -183,7 +184,7 @@ export function ScheduleClassModal({
 
         {mode === 'success' && result ? (
           <div className="schedule-modal__success">
-            <div className="schedule-modal__success-icon" aria-hidden="true">✓</div>
+            <SuccessBurst />
             <h2 className="schedule-modal__success-title">Вы записаны!</h2>
             <p className="schedule-modal__success-text">{result.message}</p>
             {result.isTrial && (
@@ -269,7 +270,12 @@ export function ScheduleClassModal({
                     ? ' Если вы ещё не были в студии, запись оформится по пробной цене.'
                     : ' Укажите телефон, имя и фамилию.'}
                 </p>
-                <FormItem top="Телефон" htmlFor="book-phone" status="default" bottom="Обязательное поле">
+                <FormItem
+                  top="Телефон"
+                  htmlFor="book-phone"
+                  status={guestError && !phoneInput.trim() ? 'error' : 'default'}
+                  bottom={guestError && !phoneInput.trim() ? 'Укажите телефон' : undefined}
+                >
                   <Input
                     id="book-phone"
                     type="tel"
@@ -281,7 +287,12 @@ export function ScheduleClassModal({
                     required
                   />
                 </FormItem>
-                <FormItem top="Имя" htmlFor="book-name" status="default" bottom="Обязательное поле">
+                <FormItem
+                  top="Имя"
+                  htmlFor="book-name"
+                  status={guestError && !nameInput.trim() ? 'error' : 'default'}
+                  bottom={guestError && !nameInput.trim() ? 'Укажите имя' : undefined}
+                >
                   <Input
                     id="book-name"
                     placeholder="Иван"
@@ -291,7 +302,12 @@ export function ScheduleClassModal({
                     required
                   />
                 </FormItem>
-                <FormItem top="Фамилия" htmlFor="book-surname" status="default" bottom="Обязательное поле">
+                <FormItem
+                  top="Фамилия"
+                  htmlFor="book-surname"
+                  status={guestError && !surnameInput.trim() ? 'error' : 'default'}
+                  bottom={guestError && !surnameInput.trim() ? 'Укажите фамилию' : undefined}
+                >
                   <Input
                     id="book-surname"
                     placeholder="Иванов"

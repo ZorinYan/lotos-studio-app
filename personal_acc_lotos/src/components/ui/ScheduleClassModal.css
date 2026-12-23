@@ -93,9 +93,8 @@
 
 .schedule-modal__eyebrow {
   margin: 0 0 6px;
-  font-size: var(--lotos-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--lotos-orchid);
 }
 

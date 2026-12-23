@@ -1,9 +1,9 @@
 .abonement-card {
   padding: var(--lotos-space-lg);
-  background: linear-gradient(160deg, var(--lotos-surface-elevated) 0%, var(--lotos-blush) 100%);
-  border: 1px solid var(--lotos-border);
-  border-radius: var(--lotos-radius-md);
-  box-shadow: var(--lotos-shadow-sm);
+  background: var(--lotos-surface);
+  border: none;
+  border-radius: var(--lotos-radius-lg);
+  box-shadow: none;
 }
 
 .abonement-card--clickable {
@@ -48,8 +48,8 @@
 }
 
 .abonement-card__status--issued {
-  background: rgba(212, 168, 75, 0.16);
-  color: #b8860b;
+  background: var(--lotos-warning-bg);
+  color: var(--lotos-warning-text);
 }
 
 .abonement-card__status--frozen {

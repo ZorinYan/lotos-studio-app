@@ -19,7 +19,7 @@ export function AbonementModal({ item, usageVisits, onClose }: AbonementModalPro
     <div className="abonement-modal lotos-modal" role="dialog" aria-modal="true" aria-labelledby="abonement-modal-title">
       <button type="button" className="abonement-modal__backdrop" aria-label="Закрыть" onClick={onClose} />
       <div ref={sheetRef} className="abonement-modal__sheet lotos-modal__sheet lotos-card">
-        <div className="abonement-modal__handle" aria-hidden="true" />
+        <div className="abonement-modal__handle" data-sheet-handle aria-hidden="true" />
         <button type="button" className="abonement-modal__close" onClick={onClose} aria-label="Закрыть">
           ×
         </button>

@@ -2,8 +2,8 @@ import './vkBridge'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import './styles/modal-overlay.css'
 import App from './App.tsx'
+import './styles/modal-overlay.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

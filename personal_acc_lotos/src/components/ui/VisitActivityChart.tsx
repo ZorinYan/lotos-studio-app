@@ -1,5 +1,6 @@
 import type { MonthlyVisitBucket } from '../../utils/visitAnalytics'
 import type { MonthComparison } from '../../utils/practiceAnalytics'
+import { CountUp } from './CountUp'
 import './VisitActivityChart.css'
 
 type VisitActivityChartProps = {
@@ -39,12 +40,12 @@ export function VisitActivityChart({ buckets, comparison }: VisitActivityChartPr
             </p>
           )}
         </div>
-        <span className="visit-activity__total">{total}</span>
+        <span className="visit-activity__total"><CountUp value={total} /></span>
       </div>
 
       <div className="visit-activity__chart" role="img" aria-label="График посещений за три месяца">
         {buckets.map((bucket) => {
-          const height = bucket.count > 0 ? Math.max(14, (bucket.count / max) * 100) : 6
+          const height = bucket.count > 0 ? Math.max(18, (bucket.count / max) * 100) : 10
           return (
             <div key={bucket.key} className="visit-activity__bar-wrap">
               <div className="visit-activity__bar-shell">
@@ -53,7 +54,7 @@ export function VisitActivityChart({ buckets, comparison }: VisitActivityChartPr
                   style={{ height: `${height}%` }}
                 />
               </div>
-              <span className="visit-activity__count">{bucket.count > 0 ? bucket.count : '·'}</span>
+              <span className="visit-activity__count"><CountUp value={bucket.count} duration={900} /></span>
               <span className="visit-activity__label">{bucket.label}</span>
             </div>
           )

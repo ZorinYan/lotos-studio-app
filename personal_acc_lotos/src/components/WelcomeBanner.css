@@ -3,10 +3,9 @@
   inset: 0;
   z-index: 60;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 20px;
-  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 0;
 }
 
 .welcome-banner__backdrop {
@@ -14,51 +13,61 @@
   inset: 0;
   border: none;
   background: var(--lotos-overlay);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   cursor: pointer;
 }
 
 .welcome-banner__card {
   position: relative;
-  width: min(100%, 360px);
-  padding: 28px 22px 22px;
-  border-radius: var(--lotos-radius-lg);
+  width: min(100%, 520px);
+  padding: 8px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 20px 20px 0 0;
   background: var(--lotos-surface-elevated);
-  border: 1px solid var(--lotos-border);
   box-shadow: var(--lotos-shadow-md);
   text-align: left;
   overflow: hidden;
   touch-action: auto;
+  animation: welcome-sheet-in 0.36s var(--lotos-ease-out);
+}
+
+@keyframes welcome-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.welcome-banner__handle {
+  width: 36px;
+  height: 5px;
+  margin: 6px auto 16px;
+  border-radius: 999px;
+  background: var(--lotos-border-strong);
 }
 
 .welcome-banner__glow {
-  position: absolute;
-  top: -40px;
-  right: -30px;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--lotos-hero-orb) 0%, transparent 70%);
-  pointer-events: none;
+  display: none;
 }
 
 .welcome-banner__eyebrow {
   position: relative;
-  margin: 0 0 10px;
-  font-size: var(--lotos-label);
+  margin: 0 0 8px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   color: var(--lotos-orchid);
 }
 
 .welcome-banner__title {
   position: relative;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-family: var(--lotos-font-display);
-  font-size: clamp(26px, 7vw, 30px);
+  font-size: 28px;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   line-height: 1.1;
   color: var(--lotos-text);
 }
@@ -66,36 +75,32 @@
 .welcome-banner__text {
   position: relative;
   margin: 0 0 16px;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--lotos-text-secondary);
 }
 
 .welcome-banner__tips {
   position: relative;
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   padding: 0;
   list-style: none;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--lotos-bg);
 }
 
 .welcome-banner__tips li {
   position: relative;
-  padding: 10px 0 10px 16px;
-  font-size: 13px;
-  line-height: 1.4;
+  padding: 13px 16px 13px 16px;
+  font-size: 15px;
+  line-height: 1.35;
   color: var(--lotos-text);
-  border-top: 1px solid var(--lotos-border);
+  border-top: var(--lotos-hairline);
 }
 
 .welcome-banner__tips li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 16px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lotos-orchid);
+  display: none;
 }
 
 .welcome-banner__tips li:first-child {

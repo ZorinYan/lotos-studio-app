@@ -72,7 +72,7 @@ export function StudioContactSheet({
         onClick={onClose}
       />
       <div ref={sheetRef} className="studio-contact-sheet__panel lotos-modal__sheet lotos-card">
-        <div className="studio-contact-sheet__handle" aria-hidden="true" />
+        <div className="studio-contact-sheet__handle" data-sheet-handle aria-hidden="true" />
         <button
           type="button"
           className="studio-contact-sheet__close"

@@ -1,19 +1,17 @@
 .home-next-record {
-  padding: var(--lotos-space-lg);
+  padding: 18px 16px;
   margin-bottom: var(--lotos-space-md);
-  background: linear-gradient(155deg, var(--lotos-surface) 0%, var(--lotos-blush) 100%);
+  background: var(--lotos-surface);
 }
 
 .home-next-record--soon {
-  box-shadow: var(--lotos-shadow-md);
-  border-color: rgba(196, 168, 130, 0.28);
+  box-shadow: none;
 }
 
 .home-next-record__eyebrow {
   margin: 0 0 10px;
   font-size: var(--lotos-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--lotos-orchid);
 }
 

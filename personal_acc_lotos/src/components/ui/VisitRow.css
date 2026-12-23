@@ -5,7 +5,7 @@
 }
 
 .visit-row + .visit-row {
-  border-top: 1px solid var(--lotos-border);
+  border-top: var(--lotos-hairline);
 }
 
 .visit-row__marker {
@@ -16,6 +16,15 @@
   background: var(--lotos-orchid);
   flex-shrink: 0;
   box-shadow: 0 0 0 3px var(--lotos-orchid-soft);
+}
+
+.visit-row__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.visit-row__service {
+  overflow-wrap: break-word;
 }
 
 .visit-row__head {

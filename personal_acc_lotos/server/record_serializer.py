@@ -14,9 +14,9 @@ from yclients.client import YClientsClient  # noqa: E402
 
 ATTENDANCE_LABELS = {
     0: "⏳  Ожидаем",
-    1: "✅  Пришёл",
-    2: "📌  Подтвердил",
-    -1: "❌  Не пришёл",
+    1: "✅  Были",
+    2: "📌  Подтверждено",
+    -1: "❌  Неявка",
 }
 
 

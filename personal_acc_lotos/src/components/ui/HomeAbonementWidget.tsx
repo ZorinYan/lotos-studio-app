@@ -1,6 +1,7 @@
 import type { CabinetAbonement } from '../../types/cabinet'
 import { parseAbonementStatus, pluralizeLessons } from '../../utils/format'
 import './HomeAbonementWidget.css'
+import { Chevron } from './Chevron'
 
 type HomeAbonementWidgetProps = {
   abonement: CabinetAbonement | null
@@ -25,7 +26,7 @@ export function HomeAbonementWidget({
           <p className="home-abonement__eyebrow">Абонемент</p>
           <h3 className="home-abonement__title">Пока нет активного</h3>
         </div>
-        <span className="home-abonement__chevron" aria-hidden="true">→</span>
+        <span className="home-abonement__chevron" aria-hidden="true"><Chevron /></span>
       </button>
     )
   }
@@ -63,7 +64,7 @@ export function HomeAbonementWidget({
             {remaining}
           </span>
         ) : (
-          <span className="home-abonement__chevron" aria-hidden="true">→</span>
+          <span className="home-abonement__chevron" aria-hidden="true"><Chevron /></span>
         )}
       </button>
     )

@@ -7,6 +7,7 @@ import type { CancelRecordResult, RescheduleSlotsData, UserRecord } from '../../
 import { parseAttendance } from '../../utils/format'
 import { AddToCalendarButton } from './AddToCalendarButton'
 import { RescheduleModal } from './RescheduleModal'
+import { SuccessBurst } from './SuccessBurst'
 import './RecordModal.css'
 
 type ModalMode = 'details' | 'confirm' | 'success'
@@ -122,7 +123,7 @@ export function RecordModal({
 
         {mode === 'success' && result ? (
           <div className="record-modal__success">
-            <div className="record-modal__success-icon" aria-hidden="true">✓</div>
+            <SuccessBurst petals={false} />
             <h2 className="record-modal__success-title">Запись отменена</h2>
             <p className="record-modal__success-text">{result.message}</p>
             <dl className="record-modal__success-summary">

@@ -93,7 +93,7 @@ export function StaffScheduleClassModal({
             {dayLabel} · {item.time}
           </p>
           <h2 className="schedule-modal__title">{item.serviceTitle}</h2>
-          <span className={`schedule-modal__status ${isFull ? 'full' : 'free'}`}>
+          <span className={`schedule-modal__status schedule-modal__status--${isFull ? 'full' : 'free'}`}>
             {isFull ? 'Нет мест' : 'Есть свободные места'}
           </span>
           <div className="schedule-modal__prices">

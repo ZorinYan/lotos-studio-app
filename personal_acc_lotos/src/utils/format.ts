@@ -7,14 +7,23 @@ export function localTodayIso(): string {
   return `${y}-${m}-${d}`
 }
 
-/** Склонение «занятие» */
-export function pluralizeLessons(count: number): string {
+function pluralizeRu(count: number, one: string, few: string, many: string): string {
   const mod10 = count % 10
   const mod100 = count % 100
-  if (mod100 >= 11 && mod100 <= 19) return 'занятий'
-  if (mod10 === 1) return 'занятие'
-  if (mod10 >= 2 && mod10 <= 4) return 'занятия'
-  return 'занятий'
+  if (mod100 >= 11 && mod100 <= 19) return many
+  if (mod10 === 1) return one
+  if (mod10 >= 2 && mod10 <= 4) return few
+  return many
+}
+
+/** Склонение «занятие» */
+export function pluralizeLessons(count: number): string {
+  return pluralizeRu(count, 'занятие', 'занятия', 'занятий')
+}
+
+/** Склонение «место» */
+export function pluralizeSpots(count: number): string {
+  return pluralizeRu(count, 'место', 'места', 'мест')
 }
 
 /** Убирает эмодзи и лишние пробелы из строк статуса YClients */
@@ -29,10 +38,10 @@ export type AttendanceTone = 'waiting' | 'confirmed' | 'done' | 'missed' | 'neut
 
 export function parseAttendance(raw: string): { label: string; tone: AttendanceTone } {
   const text = cleanLabel(raw).toLowerCase()
-  if (text.includes('приш')) return { label: 'Пришёл', tone: 'done' }
+  if (text.includes('не приш')) return { label: 'Неявка', tone: 'missed' }
+  if (text.includes('приш')) return { label: 'Были', tone: 'done' }
   if (text.includes('подтверд')) return { label: 'Подтверждено', tone: 'confirmed' }
   if (text.includes('ожида')) return { label: 'Ожидаем', tone: 'waiting' }
-  if (text.includes('не приш')) return { label: 'Не пришёл', tone: 'missed' }
   return { label: cleanLabel(raw) || 'Запись', tone: 'neutral' }
 }
 

@@ -1,14 +1,13 @@
 .smart-hints {
   display: grid;
   gap: 10px;
-  margin-bottom: var(--lotos-space-md);
 }
 
 .smart-hints__item {
   display: grid;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: var(--lotos-radius-sm);
+  border-radius: var(--lotos-radius-md);
   border: 1px solid transparent;
 }
 
@@ -25,7 +24,7 @@
 }
 
 .smart-hints__item--inactive {
-  background: rgba(196, 168, 130, 0.14);
+  background: var(--lotos-plum-bg);
   border-color: var(--lotos-border-strong);
   color: var(--lotos-text);
 }
@@ -67,10 +66,15 @@
 }
 
 .smart-hints__item--low_balance .smart-hints__btn,
-.smart-hints__item--inactive .smart-hints__btn {
-  background: var(--lotos-plum);
+.smart-hints__item--inactive .smart-hints__btn,
+.smart-hints__item--low_balance .smart-hints__btn:hover,
+.smart-hints__item--inactive .smart-hints__btn:hover {
+  background: var(--lotos-solid);
+  color: var(--lotos-on-solid);
 }
 
-.smart-hints__item--expiring .smart-hints__btn {
-  background: var(--lotos-danger-soft-text);
+.smart-hints__item--expiring .smart-hints__btn,
+.smart-hints__item--expiring .smart-hints__btn:hover {
+  background: var(--lotos-danger);
+  color: #fff;
 }

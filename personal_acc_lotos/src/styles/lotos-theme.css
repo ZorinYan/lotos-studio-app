@@ -9,8 +9,10 @@
   --vkui--color_text_tertiary: var(--lotos-text-muted);
   --vkui--color_separator_primary: var(--lotos-border);
   --vkui--color_stroke_accent: var(--lotos-orchid);
-  --vkui--color_background_accent: var(--lotos-plum);
+  --vkui--color_background_accent: var(--lotos-fill);
   --vkui--color_text_accent: var(--lotos-orchid);
+  --vkui--color_background_accent_themed: var(--lotos-orchid);
+  --vkui--color_icon_accent: var(--lotos-orchid);
   --vkui--color_field_background: var(--lotos-blush);
   --vkui--color_field_background--hover: var(--lotos-field-hover);
   --vkui--color_field_background--active: var(--lotos-field-active);
@@ -19,7 +21,15 @@
   background: var(--lotos-atmosphere);
   color: var(--lotos-text);
   min-height: 100vh;
+  max-width: 520px;
+  margin: 0 auto;
   transition: background-color var(--lotos-duration) ease, color var(--lotos-duration) ease;
+}
+
+html,
+html.vkui,
+.lotos-app.vkui {
+  background-color: var(--lotos-bg) !important;
 }
 
 body {
@@ -33,6 +43,45 @@ body {
   transition: background-color var(--lotos-duration) ease, color var(--lotos-duration) ease;
 }
 
+.lotos-app .vkuiFormItem {
+  padding: 0 0 12px;
+}
+
+.lotos-app .vkuiFormItem__top,
+.lotos-app .vkuiFormItem__bottom {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.lotos-app .vkuiInput,
+.lotos-app .vkuiFormField {
+  border-radius: var(--lotos-radius-sm);
+}
+
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible,
+[role='tab']:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--lotos-orchid);
+  outline-offset: 2px;
+}
+
+button,
+a,
+[role='button'],
+[role='tab'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 /* Shared primitives */
 .lotos-display {
   font-family: var(--lotos-font-display);
@@ -42,26 +91,36 @@ body {
 }
 
 .lotos-section-title {
-  margin: 0 0 var(--lotos-space-md);
+  margin: 0 0 12px;
+  padding: 0 2px;
+  font-family: var(--lotos-font-display);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-transform: none;
+  color: var(--lotos-text);
+}
+
+:is(.lotos-modal, .schedule-modal, .record-modal, .abonement-modal, .rebook-modal, .reschedule-modal, .studio-contact-sheet) .lotos-section-title {
+  margin: 0 0 8px;
+  padding: 0 4px;
   font-family: var(--lotos-font-body);
-  font-size: var(--lotos-label);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--lotos-orchid);
+  letter-spacing: -0.01em;
+  color: var(--lotos-text-secondary);
 }
 
 .lotos-card {
   background: var(--lotos-surface);
-  border: 1px solid var(--lotos-border);
-  border-radius: var(--lotos-radius-md);
-  box-shadow: var(--lotos-shadow-sm);
+  border: none;
+  border-radius: var(--lotos-radius-lg);
+  box-shadow: none;
   max-width: 100%;
   min-width: 0;
   transition:
     background-color var(--lotos-duration) ease,
-    border-color var(--lotos-duration) ease,
-    box-shadow var(--lotos-duration) ease,
     transform var(--lotos-duration-fast) var(--lotos-ease-out);
 }
 
@@ -70,49 +129,87 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 50px;
   border: none;
-  border-radius: var(--lotos-radius-md);
+  border-radius: 14px;
   font-family: var(--lotos-font-body);
   font-size: var(--lotos-body);
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
-  padding: 13px 20px;
+  padding: 12px 18px;
   cursor: pointer;
   transition:
     transform var(--lotos-duration-fast) var(--lotos-ease-out),
-    box-shadow var(--lotos-duration-fast) ease,
     opacity var(--lotos-duration-fast) ease,
     background-color var(--lotos-duration-fast) ease;
 }
 
 .lotos-btn:active {
-  transform: scale(0.985);
+  transform: scale(0.97);
+  opacity: 0.88;
+  transition-duration: 0.08s;
+}
+
+button.lotos-card:active,
+.lotos-card[role='button']:active {
+  transform: scale(0.98);
+  transition-duration: 0.08s;
 }
 
 .lotos-btn--primary {
-  background: linear-gradient(145deg, #3a2a31 0%, var(--lotos-plum) 55%, #4a3540 100%);
-  color: var(--lotos-text-on-primary);
-  box-shadow: var(--lotos-shadow-plum);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lotos-btn--primary::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.16) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  animation: lotos-sheen 9s var(--lotos-ease-out) 1.1s infinite both;
+  pointer-events: none;
+}
+
+.lotos-btn--primary:disabled::after {
+  animation: none;
+}
+
+.lotos-btn--primary {
+  background: linear-gradient(145deg, #3a2a31 0%, #2f2329 55%, #4a3540 100%);
+  color: #f7f3f4;
+  box-shadow: none;
 }
 
 .lotos-btn--primary:hover {
-  background: linear-gradient(145deg, #45343c 0%, var(--lotos-plum-soft) 100%);
+  background: linear-gradient(145deg, #45343c 0%, #5a4450 100%);
 }
 
 [data-lotos-theme='dark'] .lotos-btn--primary {
-  background: linear-gradient(145deg, var(--lotos-orchid-soft) 0%, var(--lotos-orchid) 100%);
-  color: var(--lotos-text-on-primary);
+  background: linear-gradient(145deg, #e8d5d9 0%, #d4a8b0 100%);
+  color: #1a1518;
+}
+
+[data-lotos-theme='dark'] .lotos-btn--primary:hover {
+  background: linear-gradient(145deg, #f0dce0 0%, #e0b0b8 100%);
 }
 
 .lotos-btn--secondary {
-  background: transparent;
+  background: var(--lotos-blush);
   color: var(--lotos-text);
-  border: 1px solid var(--lotos-border-strong);
+  border: none;
 }
 
 .lotos-btn--secondary:hover {
-  background: var(--lotos-blush);
+  background: var(--lotos-field-hover);
 }
 
 .lotos-btn--ghost {
@@ -121,9 +218,9 @@ body {
 }
 
 .lotos-btn--danger {
-  background: var(--lotos-btn-danger-gradient);
+  background: var(--lotos-danger);
   color: #fff;
-  box-shadow: var(--lotos-btn-danger-shadow);
+  box-shadow: none;
 }
 
 .lotos-btn--stretched {
@@ -143,21 +240,92 @@ body {
   line-height: 1.5;
 }
 
+.lotos-empty .lotos-btn {
+  margin-top: var(--lotos-space-md);
+}
+
 .lotos-kicker {
   margin: 0;
-  font-size: var(--lotos-label);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  text-transform: none;
   color: var(--lotos-orchid);
 }
 
+.schedule-card__arrow,
+.record-card__arrow,
+.abonement-card__arrow,
+.home-abonement__chevron {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  color: var(--lotos-text-muted);
+  opacity: 0.6;
+  transition: transform var(--lotos-duration-fast) var(--lotos-ease-out);
+}
+
+:active > .schedule-card__arrow,
+:active > .record-card__arrow,
+:active > .abonement-card__arrow,
+:active > .home-abonement__chevron {
+  transform: translateX(3px);
+}
+
+.stat-tile__value,
+.visit-activity__total,
+.visit-activity__count,
+.practice-month-goal__ring-num,
+.practice-services__count {
+  font-variant-numeric: tabular-nums;
+}
+
 .lotos-hairline {
-  height: 1px;
+  height: 0.5px;
   width: 100%;
-  background: var(--lotos-border);
+  background: var(--lotos-separator);
   border: 0;
   margin: var(--lotos-space-md) 0;
+}
+
+.lotos-grouped {
+  overflow: hidden;
+  border-radius: var(--lotos-radius-lg);
+  background: var(--lotos-surface);
+}
+
+.schedule-page__list,
+.records-page__list,
+.home-for-you__list,
+.home-more-records__list,
+.cabinet-stack,
+.rebook-modal__list,
+.reschedule-modal__list {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--lotos-radius-lg);
+  background: var(--lotos-surface);
+}
+
+.schedule-page__list .schedule-card,
+.records-page__list .record-card,
+.home-for-you__list .schedule-card,
+.home-more-records__list .record-card,
+.cabinet-stack .record-card,
+.rebook-modal__list .schedule-card,
+.reschedule-modal__list .schedule-card {
+  border-radius: 0;
+  background: transparent;
+}
+
+.schedule-page__list .lotos-reveal + .lotos-reveal .schedule-card,
+.records-page__list .lotos-reveal + .lotos-reveal .record-card,
+.home-for-you__list .schedule-card + .schedule-card,
+.home-more-records__list .record-card + .record-card,
+.cabinet-stack .record-card + .record-card,
+.rebook-modal__list .schedule-card + .schedule-card,
+.reschedule-modal__list .schedule-card + .schedule-card {
+  border-top: var(--lotos-hairline);
 }
 
 /* Пока открыт bottom-sheet — контент под ним не получает тачи */
@@ -172,6 +340,8 @@ body.lotos-sheet-open .schedule-modal,
 body.lotos-sheet-open .record-modal,
 body.lotos-sheet-open .abonement-modal,
 body.lotos-sheet-open .rebook-modal,
-body.lotos-sheet-open .reschedule-modal {
+body.lotos-sheet-open .reschedule-modal,
+body.lotos-sheet-open .studio-contact-sheet,
+body.lotos-sheet-open .confirm-modal {
   pointer-events: auto !important;
 }

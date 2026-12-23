@@ -9,14 +9,21 @@
 
 .faq-section__list {
   display: grid;
-  gap: 10px;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--lotos-bg);
 }
 
 .faq-section__item {
-  border: 1px solid var(--lotos-border);
-  border-radius: var(--lotos-radius-sm);
-  background: var(--lotos-surface);
+  border: none;
+  border-radius: 0;
+  background: transparent;
   overflow: hidden;
+}
+
+.faq-section__item + .faq-section__item {
+  border-top: var(--lotos-hairline);
 }
 
 .faq-section__question {
@@ -32,6 +39,7 @@
   font-size: var(--lotos-caption);
   font-weight: 700;
   color: var(--lotos-text);
+  cursor: pointer;
 }
 
 .faq-section__chevron {
@@ -50,5 +58,5 @@
 }
 
 .faq-section__item--open {
-  border-color: var(--lotos-border-strong);
+  background: transparent;
 }

@@ -4,7 +4,7 @@
 }
 
 .cabinet-page__content {
-  padding: 0 var(--lotos-space-md) var(--lotos-space-xl);
+  padding: 0 16px var(--lotos-space-xl);
 }
 
 .cabinet-section--compact {
@@ -21,6 +21,7 @@
   margin: 0 0 8px;
   font-family: var(--lotos-font-display);
   font-size: var(--lotos-title);
+  font-weight: 500;
   color: var(--lotos-text);
 }
 
@@ -33,8 +34,9 @@
 
 .cabinet-hero {
   position: relative;
-  margin: 0 calc(-1 * var(--lotos-space-md)) var(--lotos-space-lg);
-  padding: var(--lotos-space-xl) var(--lotos-space-lg) var(--lotos-space-lg);
+  margin: 12px 0 22px;
+  padding: 20px 18px 18px;
+  border-radius: 22px;
   background: var(--lotos-cabinet-gradient);
   color: var(--lotos-cabinet-text);
   overflow: hidden;
@@ -49,6 +51,29 @@
   border-radius: 50%;
   background: radial-gradient(circle, var(--lotos-cabinet-orb) 0%, transparent 70%);
   pointer-events: none;
+  animation: lotos-orb-drift 12s ease-in-out infinite alternate;
+}
+
+.cabinet-hero__mark {
+  position: absolute;
+  right: -18px;
+  bottom: -14px;
+  opacity: 0.16;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.cabinet-hero__pill {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lotos-cabinet-text);
 }
 
 .cabinet-hero__inner {
@@ -62,9 +87,11 @@
 .cabinet-hero__avatar {
   width: 56px;
   height: 56px;
-  border-radius: 16px;
-  background: var(--lotos-cabinet-avatar-bg);
-  border: 1px solid var(--lotos-cabinet-avatar-border);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--lotos-cabinet-avatar-bg), var(--lotos-cabinet-avatar-bg)) padding-box,
+    linear-gradient(145deg, #efcdd3, #b47986 55%, rgba(255, 255, 255, 0.15)) border-box;
+  border: 1.5px solid transparent;
   color: var(--lotos-cabinet-text);
   display: flex;
   align-items: center;
@@ -78,20 +105,54 @@
 
 .cabinet-hero__eyebrow {
   margin: 0 0 4px;
-  font-size: var(--lotos-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--lotos-cabinet-text-muted);
 }
 
+.cabinet-hero__text {
+  min-width: 0;
+}
+
 .cabinet-hero__name {
+  overflow-wrap: break-word;
   margin: 0 0 4px;
   font-family: var(--lotos-font-display);
-  font-size: clamp(24px, 7vw, 30px);
+  font-size: clamp(24px, 7vw, 28px);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--lotos-cabinet-text);
+  background: linear-gradient(
+    105deg,
+    var(--lotos-cabinet-text) 0%,
+    var(--lotos-cabinet-text) 40%,
+    #e8b9c2 50%,
+    var(--lotos-cabinet-text) 60%,
+    var(--lotos-cabinet-text) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lotos-shimmer 11s var(--lotos-ease-out) 0.7s infinite both;
+}
+
+.cabinet-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.09) 47%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  animation: lotos-sheen 11s var(--lotos-ease-out) 0.55s infinite both;
+  pointer-events: none;
 }
 
 .cabinet-hero__phone {
@@ -120,8 +181,13 @@
   margin-bottom: var(--lotos-space-md);
 }
 
-.cabinet-section__title {
-  margin: 0;
+.cabinet-section__title,
+.cabinet-section > .lotos-section-title {
+  margin-bottom: 0;
+}
+
+.cabinet-section > .lotos-section-title {
+  margin-bottom: var(--lotos-space-md);
 }
 
 .cabinet-section__link {
@@ -138,13 +204,17 @@
 
 .cabinet-stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
   gap: var(--lotos-space-sm);
+}
+
+.cabinet-stats > :only-child {
+  grid-column: 1 / -1;
 }
 
 .cabinet-stack {
   display: grid;
-  gap: var(--lotos-space-sm);
+  gap: 0;
 }
 
 .cabinet-visits {

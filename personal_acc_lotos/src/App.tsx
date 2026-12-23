@@ -1,4 +1,4 @@
-import { AppRoot, ConfigProvider, Placeholder, ScreenSpinner } from '@vkontakte/vkui'
+import { AppRoot, ConfigProvider, Placeholder } from '@vkontakte/vkui'
 import '@vkontakte/vkui/dist/vkui.css'
 import './styles/motion.css'
 import './styles/lotos-theme.css'
@@ -9,6 +9,7 @@ import { fetchSettings } from './api/settings'
 import { ApiError } from './api/client'
 import { registerSessionExpiredHandler } from './api/session'
 import { AppTabShell } from './components/AppTabShell'
+import { LotosSplash } from './components/ui/LotosSplash'
 import { WelcomeBanner } from './components/WelcomeBanner'
 import type { AppTab } from './components/BottomNav'
 import { AuthPage } from './pages/AuthPage'
@@ -288,6 +289,13 @@ function AppContent() {
     setScreen(tab)
   }, [])
 
+  useEffect(() => {
+    if (!ready) return
+    if (vkError || !vkUser || screen !== 'loading') {
+      dismissBootSplash()
+    }
+  }, [ready, screen, vkError, vkUser])
+
   // При смене вкладки всегда начинаем сверху — без «приспущенного» скролла.
   useEffect(() => {
     if (screen === 'loading' || screen === 'auth') return
@@ -307,7 +315,7 @@ function AppContent() {
   if (!ready) {
     return (
       <LotosAppShell>
-        <ScreenSpinner />
+        {hasBootSplash() ? null : <LotosSplash />}
       </LotosAppShell>
     )
   }
@@ -341,7 +349,7 @@ function AppContent() {
     }
 
     if (screen === 'loading') {
-      return <ScreenSpinner />
+      return hasBootSplash() ? null : <LotosSplash label="Подключаем кабинет" />
     }
 
     if (screen === 'home') {
@@ -408,7 +416,13 @@ function AppContent() {
     }
 
     if (screen === 'records') {
-      return <RecordsPage vkUserId={user.id} studioName={config?.studioName ?? 'Lotos Studio'} />
+      return (
+        <RecordsPage
+          vkUserId={user.id}
+          studioName={config?.studioName ?? 'Lotos Studio'}
+          onOpenSchedule={() => setScreen('schedule')}
+        />
+      )
     }
 
     if (screen === 'settings') {
@@ -446,12 +460,23 @@ function AppContent() {
       {welcomeOpen && authenticated && userRole === 'client' && (
         <WelcomeBanner
           clientName={clientName}
-          studioName={config?.studioName ?? 'Lotos Studio'}
           onClose={handleWelcomeClose}
         />
       )}
     </LotosAppShell>
   )
+}
+
+function hasBootSplash() {
+  return Boolean(document.getElementById('lotos-boot'))
+}
+
+function dismissBootSplash() {
+  const boot = document.getElementById('lotos-boot')
+  if (!boot || boot.classList.contains('lotos-boot--hide')) return
+  boot.classList.add('lotos-boot--hide')
+  window.setTimeout(() => boot.remove(), 720)
+  window.setTimeout(() => document.documentElement.style.removeProperty('--lotos-intro-delay'), 2600)
 }
 
 function App() {

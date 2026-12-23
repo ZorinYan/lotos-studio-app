@@ -1,14 +1,16 @@
 import { Snackbar } from '@vkontakte/vkui'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchSchedule, fetchScheduleFilters } from '../api/schedule'
 import { ApiError } from '../api/client'
 import { AppHeader } from '../components/AppHeader'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
+import { RevealStack } from '../components/ui/RevealStack'
 import { ScheduleClassCard } from '../components/ui/ScheduleClassCard'
 import { StaffScheduleClassModal } from '../components/ui/StaffScheduleClassModal'
 import { SchedulePageSkeleton } from '../components/ui/skeletons/PageSkeletons'
 import type { ScheduleClass, ScheduleData, ScheduleFilterOptions } from '../types/schedule'
 import { localTodayIso } from '../utils/format'
+import { TAB_SNACKBAR_OFFSET } from '../uiOffsets'
 import './SchedulePage.css'
 
 type StaffSchedulePageProps = {
@@ -36,8 +38,10 @@ export function StaffSchedulePage({
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedClass, setSelectedClass] = useState<ScheduleClass | null>(null)
+  const loadSeq = useRef(0)
 
   const load = useCallback(async (date: string, isRefresh = false) => {
+    const requestId = ++loadSeq.current
     if (isRefresh) setRefreshing(true)
     else setLoading(true)
     setError(null)
@@ -48,14 +52,18 @@ export function StaffSchedulePage({
         isRefresh ? fetchScheduleFilters(true) : Promise.resolve(null),
       ])
 
+      if (requestId !== loadSeq.current) return
       setData(schedule)
       if (filters) setFilterOptions(filters)
     } catch (err) {
+      if (requestId !== loadSeq.current) return
       const message = err instanceof ApiError ? err.message : 'Не удалось загрузить расписание'
       setError(message)
     } finally {
-      setLoading(false)
-      setRefreshing(false)
+      if (requestId === loadSeq.current) {
+        setLoading(false)
+        setRefreshing(false)
+      }
     }
   }, [])
 
@@ -88,7 +96,9 @@ export function StaffSchedulePage({
   }, [data, staffId, serviceKey])
 
   const hasActiveFilters = serviceKey != null
-  const dayLabel = data?.dayLabel ?? 'Расписание'
+  const selectedDay = data?.days.find((day) => day.date === selectedDate)
+  const dayLabel = selectedDay?.label ?? data?.dayLabel ?? 'Расписание'
+  const dateLabel = data?.date === selectedDate ? data.dateLabel : selectedDay?.label
 
   return (
     <div className="schedule-page">
@@ -96,14 +106,16 @@ export function StaffSchedulePage({
 
       <PullToRefresh onRefresh={() => load(selectedDate, true)} refreshing={refreshing}>
         <div className="schedule-page__content">
-          <section className="schedule-hero">
+          <section className="schedule-hero lotos-reveal">
             <p className="schedule-hero__eyebrow">Lotos Studio</p>
             <h2 className="schedule-hero__title">{dayLabel}</h2>
-            {data?.dateLabel && <p className="schedule-hero__subtitle">{data.dateLabel}</p>}
+            {dateLabel && dateLabel !== dayLabel && (
+              <p className="schedule-hero__subtitle">{dateLabel}</p>
+            )}
           </section>
 
           {data && data.days.length > 0 && (
-            <div className="schedule-days" role="tablist" aria-label="Выбор дня">
+            <div className="schedule-days lotos-reveal" role="tablist" aria-label="Выбор дня">
               {data.days.map((day) => (
                 <button
                   key={day.date}
@@ -165,8 +177,20 @@ export function StaffSchedulePage({
             </section>
           )}
 
-          {loading ? (
+          {loading || (data != null && data.date !== selectedDate) ? (
             <SchedulePageSkeleton />
+          ) : error && !data ? (
+            <div className="lotos-empty lotos-card schedule-page__empty">
+              <p className="schedule-page__empty-title">Не удалось загрузить расписание</p>
+              <p>{error}</p>
+              <button
+                type="button"
+                className="lotos-btn lotos-btn--primary"
+                onClick={() => void load(selectedDate, true)}
+              >
+                Повторить
+              </button>
+            </div>
           ) : !data || filteredClasses.length === 0 ? (
             <div className="lotos-empty lotos-card schedule-page__empty">
               <p className="schedule-page__empty-title">
@@ -179,17 +203,17 @@ export function StaffSchedulePage({
               </p>
             </div>
           ) : (
-            <div className="schedule-page__list">
+            <RevealStack className="schedule-page__list">
               {filteredClasses.map((item) => (
                 <ScheduleClassCard key={item.id} item={item} onClick={() => setSelectedClass(item)} />
               ))}
-            </div>
+            </RevealStack>
           )}
         </div>
       </PullToRefresh>
 
       {error && (
-        <Snackbar onClose={() => setError(null)} duration={5000}>
+        <Snackbar onClose={() => setError(null)} duration={5000} offsetY={TAB_SNACKBAR_OFFSET}>
           {error}
         </Snackbar>
       )}

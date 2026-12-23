@@ -1,28 +1,22 @@
 .schedule-card {
   display: flex;
   align-items: stretch;
-  gap: var(--lotos-space-md);
-  padding: var(--lotos-space-md);
+  gap: 14px;
+  padding: 14px 16px;
   background: var(--lotos-surface);
-  border: 1px solid var(--lotos-border);
-  border-radius: var(--lotos-radius-md);
-  box-shadow: var(--lotos-shadow-sm);
+  border: none;
+  border-radius: var(--lotos-radius-lg);
+  box-shadow: none;
   cursor: pointer;
-  transition:
-    transform var(--lotos-duration-fast) var(--lotos-ease-out),
-    box-shadow var(--lotos-duration-fast) var(--lotos-ease-out),
-    border-color var(--lotos-duration-fast) var(--lotos-ease-out);
+  transition: background-color var(--lotos-duration-fast) ease;
 }
 
 .schedule-card:active {
-  transform: scale(0.985);
-  box-shadow: var(--lotos-shadow-md);
+  background: var(--lotos-blush);
 }
 
 .schedule-card--full {
-  background: var(--lotos-schedule-full-bg);
-  border-color: var(--lotos-danger-bg);
-  opacity: 0.92;
+  opacity: 0.72;
 }
 
 .schedule-card__time-col {
@@ -32,13 +26,24 @@
   justify-content: center;
   flex-shrink: 0;
   min-width: 58px;
-  padding: 4px 0;
-  border-right: 1px solid var(--lotos-border);
-  padding-right: 12px;
+  padding: 2px 12px 2px 0;
+  border-right: var(--lotos-hairline);
+}
+
+.schedule-card:has(.schedule-card__date) .schedule-card__time-col {
+  min-width: 92px;
 }
 
 .schedule-card--full .schedule-card__time-col {
   border-right-color: transparent;
+}
+
+.schedule-card__date {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lotos-text-secondary);
+  white-space: nowrap;
 }
 
 .schedule-card__time {
@@ -52,8 +57,8 @@
 
 .schedule-card__duration {
   margin-top: 4px;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--lotos-text-muted);
 }
 
@@ -66,7 +71,8 @@
 }
 
 .schedule-card__title {
-  margin: 0 0 4px;
+  overflow-wrap: break-word;
+  margin: 0 0 3px;
   font-family: var(--lotos-font-display);
   font-size: 17px;
   font-weight: 500;
@@ -76,19 +82,19 @@
 }
 
 .schedule-card__trainer {
+  overflow-wrap: break-word;
   margin: 0 0 8px;
-  font-size: var(--lotos-caption);
+  font-size: 13px;
   color: var(--lotos-text-secondary);
 }
 
 .schedule-card__spots {
   display: inline-flex;
   align-self: flex-start;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  padding: 4px 9px;
-  border-radius: var(--lotos-radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 8px;
 }
 
 .schedule-card__spots--free {
@@ -103,12 +109,11 @@
 
 .schedule-card__arrow {
   align-self: center;
-  font-size: 18px;
-  color: var(--lotos-orchid);
+  font-size: 20px;
+  color: var(--lotos-text-muted);
   flex-shrink: 0;
 }
 
 .schedule-card--full .schedule-card__arrow {
-  color: var(--lotos-text-muted);
-  opacity: 0.65;
+  opacity: 0.5;
 }

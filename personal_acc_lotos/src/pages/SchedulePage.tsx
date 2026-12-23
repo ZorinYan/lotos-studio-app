@@ -1,5 +1,5 @@
 import { Snackbar } from '@vkontakte/vkui'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchSchedule, fetchScheduleFilters } from '../api/schedule'
 import { ApiError } from '../api/client'
 import {
@@ -11,10 +11,12 @@ import {
 import { AppHeader } from '../components/AppHeader'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { ScheduleClassCard } from '../components/ui/ScheduleClassCard'
+import { RevealStack } from '../components/ui/RevealStack'
 import { ScheduleClassModal } from '../components/ui/ScheduleClassModal'
 import { SchedulePageSkeleton } from '../components/ui/skeletons/PageSkeletons'
 import type { ScheduleClass, ScheduleData, ScheduleFilterOptions } from '../types/schedule'
 import { localTodayIso } from '../utils/format'
+import { TAB_SNACKBAR_OFFSET } from '../uiOffsets'
 import './SchedulePage.css'
 
 type SchedulePageProps = {
@@ -53,14 +55,15 @@ export function SchedulePage({
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedClass, setSelectedClass] = useState<ScheduleClass | null>(null)
+  const loadSeq = useRef(0)
 
   const load = useCallback(async (date: string, isRefresh = false) => {
+    const requestId = ++loadSeq.current
     const key = scheduleCacheKey(date)
     if (!isRefresh) {
       const hit = getPageCache<ScheduleData>(key)
       if (hit) {
         setData(hit)
-        setSelectedDate(hit.date)
         setLoading(false)
         setError(null)
         return
@@ -79,14 +82,22 @@ export function SchedulePage({
           ? fetchScheduleFilters(isRefresh)
           : Promise.resolve(null),
       ])
+      if (requestId !== loadSeq.current) {
+        setPageCache(scheduleCacheKey(schedule.date), schedule)
+        if (filters) {
+          setFilterOptions(filters)
+          setPageCache('schedule-filters', filters)
+        }
+        return
+      }
       setData(schedule)
-      setSelectedDate(schedule.date)
       setPageCache(scheduleCacheKey(schedule.date), schedule)
       if (filters) {
         setFilterOptions(filters)
         setPageCache('schedule-filters', filters)
       }
     } catch (err) {
+      if (requestId !== loadSeq.current) return
       const message =
         err instanceof ApiError ? err.message : 'Не удалось загрузить расписание'
       if (message.includes('прошедший день')) {
@@ -98,8 +109,10 @@ export function SchedulePage({
       }
       setError(message)
     } finally {
-      setLoading(false)
-      setRefreshing(false)
+      if (requestId === loadSeq.current) {
+        setLoading(false)
+        setRefreshing(false)
+      }
     }
   }, [vkUserId])
 
@@ -143,7 +156,9 @@ export function SchedulePage({
   }, [data, trainerId, serviceKey])
 
   const hasActiveFilters = trainerId != null || serviceKey != null
-  const dayLabel = data?.dayLabel ?? 'Расписание'
+  const selectedDay = data?.days.find((day) => day.date === selectedDate)
+  const dayLabel = selectedDay?.label ?? data?.dayLabel ?? 'Расписание'
+  const dateLabel = data?.date === selectedDate ? data.dateLabel : selectedDay?.label
 
   return (
     <div className="schedule-page">
@@ -158,11 +173,11 @@ export function SchedulePage({
         refreshing={refreshing}
       >
       <div className="schedule-page__content">
-        <section className="schedule-hero">
+        <section className="schedule-hero lotos-reveal">
           <p className="schedule-hero__eyebrow">Расписание</p>
           <h2 className="schedule-hero__title">{dayLabel}</h2>
-          {data?.dateLabel && (
-            <p className="schedule-hero__subtitle">{data.dateLabel}</p>
+          {dateLabel && dateLabel !== dayLabel && (
+            <p className="schedule-hero__subtitle">{dateLabel}</p>
           )}
           {guestMode && (
             <p className="schedule-hero__guest-hint">
@@ -172,7 +187,7 @@ export function SchedulePage({
         </section>
 
         {data && data.days.length > 0 && (
-          <div className="schedule-days" role="tablist" aria-label="Выбор дня">
+          <div className="schedule-days lotos-reveal" role="tablist" aria-label="Выбор дня">
             {data.days.map((day) => (
               <button
                 key={day.date}
@@ -266,8 +281,20 @@ export function SchedulePage({
           </section>
         )}
 
-        {loading ? (
+        {loading || (data != null && data.date !== selectedDate) ? (
           <SchedulePageSkeleton />
+        ) : error && !data ? (
+          <div className="lotos-empty lotos-card schedule-page__empty">
+            <p className="schedule-page__empty-title">Не удалось загрузить расписание</p>
+            <p>{error}</p>
+            <button
+              type="button"
+              className="lotos-btn lotos-btn--primary"
+              onClick={() => void load(selectedDate, true)}
+            >
+              Повторить
+            </button>
+          </div>
         ) : !data || filteredClasses.length === 0 ? (
           <div className="lotos-empty lotos-card schedule-page__empty">
             <p className="schedule-page__empty-title">
@@ -278,9 +305,21 @@ export function SchedulePage({
                 ? 'Попробуйте другой день или сбросьте фильтры.'
                 : 'На этот день в расписании пока ничего не запланировано.'}
             </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="lotos-btn lotos-btn--secondary"
+                onClick={() => {
+                  setTrainerId(null)
+                  setServiceKey(null)
+                }}
+              >
+                Сбросить фильтры
+              </button>
+            )}
           </div>
         ) : (
-          <div className="schedule-page__list">
+          <RevealStack className="schedule-page__list">
             {filteredClasses.map((item) => (
               <ScheduleClassCard
                 key={item.id}
@@ -288,7 +327,7 @@ export function SchedulePage({
                 onClick={() => setSelectedClass(item)}
               />
             ))}
-          </div>
+          </RevealStack>
         )}
       </div>
       </PullToRefresh>
@@ -296,7 +335,7 @@ export function SchedulePage({
       {selectedClass && data && (
         <ScheduleClassModal
           item={selectedClass}
-          dayLabel={data.dayLabel}
+          dayLabel={dayLabel}
           vkUserId={vkUserId}
           studioName={studioName}
           authenticated={authenticated}
@@ -308,7 +347,7 @@ export function SchedulePage({
       )}
 
       {error && (
-        <Snackbar onClose={() => setError(null)} duration={5000}>
+        <Snackbar onClose={() => setError(null)} duration={5000} offsetY={TAB_SNACKBAR_OFFSET}>
           {error}
         </Snackbar>
       )}

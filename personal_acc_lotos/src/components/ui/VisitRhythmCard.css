@@ -13,10 +13,16 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--lotos-plum) 0%, var(--lotos-plum-soft) 100%);
-  color: var(--lotos-text-on-plum);
-  font-size: 22px;
+  background: linear-gradient(135deg, var(--lotos-solid) 0%, var(--lotos-solid-soft) 100%);
   box-shadow: var(--lotos-shadow-sm);
+}
+
+.visit-rhythm__mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lotos-orchid-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lotos-orchid-soft) 28%, transparent);
 }
 
 .visit-rhythm__message {

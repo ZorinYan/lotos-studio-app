@@ -1,55 +1,131 @@
 .bottom-nav {
+  --nav-pad: 6px;
   position: fixed;
-  left: 12px;
-  right: 12px;
+  font-family: var(--lotos-font-body);
+  left: 50%;
+  right: auto;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   z-index: 40;
+  width: min(calc(100% - 24px), 496px);
+  transform: translateX(-50%);
   display: grid;
   grid-template-columns: repeat(var(--tabs-count, 5), 1fr);
-  gap: 2px;
-  padding: 6px;
+  gap: 0;
+  padding: var(--nav-pad);
+  border-radius: 28px;
   background: var(--lotos-nav-glass);
-  border: 1px solid var(--lotos-border);
-  border-radius: 18px;
-  backdrop-filter: blur(16px);
-  box-shadow: var(--lotos-shadow-md);
+  border: 0.5px solid var(--lotos-nav-edge);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  backdrop-filter: saturate(190%) blur(24px);
+  box-shadow:
+    0 12px 32px var(--lotos-nav-shadow),
+    0 2px 6px var(--lotos-nav-shadow),
+    inset 0 1px 0 var(--lotos-nav-highlight);
+  animation: bottom-nav-in 0.7s var(--lotos-ease-out) calc(var(--lotos-intro-delay, 0s) + 0.2s) both;
+}
+
+/* Подсветка активной вкладки — перетекает между пунктами */
+.bottom-nav__indicator {
+  position: absolute;
+  top: var(--nav-pad);
+  bottom: var(--nav-pad);
+  left: var(--nav-pad);
+  width: calc((100% - var(--nav-pad) * 2) / var(--tabs-count, 5));
+  transform: translateX(calc(var(--active-index, 0) * 100%));
+  transition: transform 0.55s var(--lotos-ease-spring);
+  pointer-events: none;
+}
+
+.bottom-nav__indicator-blob {
+  position: absolute;
+  inset: 0 3px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--lotos-nav-active-glow) 0%, transparent 70%),
+    var(--lotos-nav-active);
+  box-shadow: inset 0 0.5px 0 var(--lotos-nav-highlight);
+  animation: bottom-nav-liquid 0.55s var(--lotos-ease-out);
 }
 
 .bottom-nav__item {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 8px 4px;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 4px 2px;
   border: none;
-  border-radius: 12px;
+  border-radius: 22px;
   background: transparent;
   color: var(--lotos-text-muted);
   cursor: pointer;
-  transition:
-    color var(--lotos-duration-fast) ease,
-    background-color var(--lotos-duration-fast) ease,
-    transform var(--lotos-duration-fast) var(--lotos-ease-out);
+  transition: color 0.3s ease;
 }
 
-.bottom-nav__item:active {
-  transform: scale(0.96);
+@keyframes bottom-nav-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(24px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes bottom-nav-liquid {
+  0% {
+    transform: scale(0.86, 0.8);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1.14, 0.9);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(0.97, 1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.bottom-nav__item:active .bottom-nav__icon {
+  transform: scale(0.86);
+  transition-duration: 0.08s;
 }
 
 .bottom-nav__item--active {
-  color: var(--lotos-text);
-  background: var(--lotos-chip-active-bg);
+  color: var(--lotos-orchid);
+  background: transparent;
 }
 
 .bottom-nav__icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.3s var(--lotos-ease-spring);
+}
+
+.bottom-nav__item--active .bottom-nav__icon {
+  animation: lotos-tab-pop 0.5s var(--lotos-ease-spring);
+}
+
+.bottom-nav__item--active .bottom-nav__label {
+  font-weight: 600;
 }
 
 .bottom-nav__label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .app-tab-shell {
@@ -61,5 +137,5 @@
   min-height: 100vh;
   max-width: 100%;
   overflow-x: clip;
-  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }

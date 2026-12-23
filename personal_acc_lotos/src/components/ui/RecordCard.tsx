@@ -1,6 +1,7 @@
 import type { UserRecord } from '../../types/records'
 import { parseAttendance, splitDateTime } from '../../utils/format'
 import './RecordCard.css'
+import { Chevron } from './Chevron'
 
 type RecordCardData = Pick<UserRecord, 'datetime' | 'service' | 'staff' | 'attendance'> & {
   isUpcoming?: boolean
@@ -44,7 +45,7 @@ export function RecordCard({ record, onClick }: RecordCardProps) {
           {attendance.label}
         </span>
       </div>
-      {isInteractive && <span className="record-card__arrow" aria-hidden="true">→</span>}
+      {isInteractive && <span className="record-card__arrow" aria-hidden="true"><Chevron /></span>}
     </article>
   )
 }

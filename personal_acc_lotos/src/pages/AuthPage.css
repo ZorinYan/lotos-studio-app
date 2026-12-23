@@ -9,19 +9,11 @@
 .auth-page__hero {
   position: relative;
   margin-bottom: var(--lotos-space-xl);
-  padding-bottom: var(--lotos-space-lg);
-  border-bottom: 1px solid var(--lotos-border);
+  padding-bottom: 4px;
 }
 
 .auth-page__orb {
-  position: absolute;
-  top: -40px;
-  right: -30px;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--lotos-hero-orb) 0%, transparent 68%);
-  pointer-events: none;
+  display: none;
 }
 
 .auth-page__logo {
@@ -31,10 +23,9 @@
 .auth-page__brand {
   position: relative;
   margin: 0 0 16px;
-  font-size: var(--lotos-label);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   color: var(--lotos-orchid);
 }
 
@@ -42,12 +33,13 @@
   position: relative;
   margin: 0 0 10px;
   font-family: var(--lotos-font-display);
-  font-size: clamp(30px, 9vw, 38px);
+  font-size: clamp(32px, 9vw, 34px);
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.05;
   color: var(--lotos-text);
-  max-width: 12ch;
+  max-width: 16ch;
+  overflow-wrap: break-word;
 }
 
 .auth-page__subtitle {
@@ -62,24 +54,22 @@
 .auth-page__card {
   padding: var(--lotos-space-lg);
   background: var(--lotos-surface);
-  border: 1px solid var(--lotos-border);
+  border: none;
   border-radius: var(--lotos-radius-lg);
-  box-shadow: var(--lotos-shadow-sm);
+  box-shadow: none;
 }
 
 .auth-page__step {
   margin: 0 0 8px;
-  font-size: var(--lotos-label);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--lotos-orchid);
 }
 
 .auth-page__section-title {
   margin: 0 0 8px;
   font-family: var(--lotos-font-display);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.03em;
   color: var(--lotos-text);

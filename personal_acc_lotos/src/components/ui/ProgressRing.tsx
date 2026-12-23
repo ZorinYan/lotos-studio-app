@@ -50,6 +50,7 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
+          style={{ ['--ring-c' as string]: circumference }}
         />
       </svg>
       {children && <div className="progress-ring__content">{children}</div>}

@@ -32,10 +32,6 @@ export function buildHomeStatusLine(home: HomeData | null | undefined): string {
     return 'Выберите первое занятие в расписании'
   }
 
-  if (home.rhythmPlan?.message) {
-    return home.rhythmPlan.message
-  }
-
   if (home.rebook?.available && home.rebook.prefs) {
     return `Можно записаться снова: ${home.rebook.prefs.serviceTitle}`
   }

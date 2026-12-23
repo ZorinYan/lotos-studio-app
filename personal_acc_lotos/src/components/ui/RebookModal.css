@@ -23,7 +23,7 @@
   max-height: 88vh;
   overflow-y: auto;
   border-radius: var(--lotos-radius-lg) var(--lotos-radius-lg) 0 0;
-  padding: 12px var(--lotos-space-lg) var(--lotos-space-xl);
+  padding: 12px var(--lotos-space-lg) calc(var(--lotos-space-xl) + env(safe-area-inset-bottom, 0px));
   animation: rebook-modal-slide 0.28s ease-out;
 }
 
@@ -38,39 +38,15 @@
   }
 }
 
-.rebook-modal__handle {
-  width: 40px;
-  height: 4px;
-  margin: 0 auto 12px;
-  border-radius: var(--lotos-radius-pill);
-  background: var(--lotos-border-strong);
-}
-
-.rebook-modal__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: var(--lotos-blush);
-  color: var(--lotos-text-secondary);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-}
-
 .rebook-modal__header {
   margin-bottom: var(--lotos-space-lg);
-  padding-right: 36px;
+  padding-right: 48px;
 }
 
 .rebook-modal__eyebrow {
   margin: 0 0 6px;
   font-size: var(--lotos-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   color: var(--lotos-orchid);
 }
 
@@ -91,5 +67,5 @@
 
 .rebook-modal__list {
   display: grid;
-  gap: 10px;
+  gap: 0;
 }

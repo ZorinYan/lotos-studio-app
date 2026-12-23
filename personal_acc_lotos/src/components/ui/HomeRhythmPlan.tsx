@@ -4,10 +4,16 @@ import './HomeRhythmPlan.css'
 type HomeRhythmPlanProps = {
   plan: RhythmPlan
   onBook: () => void
+  onOpenSchedule: () => void
   loading?: boolean
 }
 
-export function HomeRhythmPlan({ plan, onBook, loading = false }: HomeRhythmPlanProps) {
+export function HomeRhythmPlan({
+  plan,
+  onBook,
+  onOpenSchedule,
+  loading = false,
+}: HomeRhythmPlanProps) {
   const canBook = plan.slotsCount > 0
 
   return (
@@ -20,16 +26,14 @@ export function HomeRhythmPlan({ plan, onBook, loading = false }: HomeRhythmPlan
           {plan.serviceTitle} · {plan.staffName}
         </p>
       )}
-      {canBook && (
-        <button
-          type="button"
-          className="lotos-btn lotos-btn--primary home-rhythm__btn"
-          disabled={loading}
-          onClick={onBook}
-        >
-          {loading ? 'Ищем…' : 'Выбрать время'}
-        </button>
-      )}
+      <button
+        type="button"
+        className="lotos-btn lotos-btn--primary home-rhythm__btn"
+        disabled={loading}
+        onClick={canBook ? onBook : onOpenSchedule}
+      >
+        {loading ? 'Ищем…' : canBook ? 'Выбрать время' : 'Смотреть расписание'}
+      </button>
     </section>
   )
 }

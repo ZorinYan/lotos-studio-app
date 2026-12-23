@@ -1,4 +1,4 @@
-import { FormItem, Input, ScreenSpinner, Snackbar } from '@vkontakte/vkui'
+import { FormItem, Input, Snackbar } from '@vkontakte/vkui'
 import { useEffect, useState } from 'react'
 import {
   fetchBoot,
@@ -85,7 +85,7 @@ export function AuthPage({
       const message =
         err instanceof ApiError
           ? err.message
-          : 'Не удалось проверить номер. Убедитесь, что API запущен (npm run dev:api).'
+          : 'Не удалось проверить номер. Проверьте интернет и попробуйте ещё раз.'
       setError(message)
     } finally {
       setSubmitting(false)
@@ -198,16 +198,6 @@ export function AuthPage({
     }
   }
 
-  if (submitting && step !== 'phone') {
-    return (
-      <div className="auth-page">
-        <div className="auth-page__hero">
-          <ScreenSpinner />
-        </div>
-      </div>
-    )
-  }
-
   const isStaffFlow = accountType === 'staff'
   const greeting = vkUser.first_name
     ? `${vkUser.first_name}, добро пожаловать`
@@ -216,7 +206,7 @@ export function AuthPage({
 
   return (
     <div className="auth-page">
-      <div className="auth-page__hero">
+      <div className="auth-page__hero lotos-reveal">
         <div className="auth-page__orb" aria-hidden="true" />
         <p className="auth-page__brand">Мой Lotos</p>
         <h1 className="auth-page__title">{greeting}</h1>
@@ -227,7 +217,7 @@ export function AuthPage({
 
       {step === 'phone' && (
         <form
-          className="auth-page__card lotos-card"
+          className="auth-page__card lotos-card lotos-reveal"
           onSubmit={(event) => {
             event.preventDefault()
             if (submitting || sessionChecking || !phoneInput.trim()) {
@@ -285,7 +275,7 @@ export function AuthPage({
 
       {step === 'password' && (
         <form
-          className="auth-page__card lotos-card"
+          className="auth-page__card lotos-card lotos-reveal"
           onSubmit={(event) => {
             event.preventDefault()
             if (submitting || passwordInput.length < 6) {
@@ -356,7 +346,7 @@ export function AuthPage({
 
       {step === 'setPassword' && (
         <form
-          className="auth-page__card lotos-card"
+          className="auth-page__card lotos-card lotos-reveal"
           onSubmit={(event) => {
             event.preventDefault()
             if (

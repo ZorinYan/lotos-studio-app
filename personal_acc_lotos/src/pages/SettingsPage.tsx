@@ -8,9 +8,11 @@ import { ApiError } from '../api/client'
 import { AppHeader } from '../components/AppHeader'
 import { ConfirmModal } from '../components/ui/ConfirmModal'
 import { FaqSection } from '../components/ui/FaqSection'
+import { RevealStack } from '../components/ui/RevealStack'
 import { SettingsPageSkeleton } from '../components/ui/skeletons/PageSkeletons'
 import { StudioContactSection } from '../components/ui/StudioContactSection'
 import { useLotosTheme } from '../hooks/useLotosTheme'
+import { TAB_SNACKBAR_OFFSET } from '../uiOffsets'
 import {
   isVkEnvironment,
   resolveInitialNotificationsEnabled,
@@ -165,7 +167,7 @@ export function SettingsPage({
         {loading ? (
           <SettingsPageSkeleton />
         ) : (
-          <>
+          <RevealStack>
             {phoneDisplay && (
               <p className="settings-page__account">Аккаунт: {phoneDisplay}</p>
             )}
@@ -222,7 +224,7 @@ export function SettingsPage({
                 <div>
                   <h2 className="settings-section__title">Уведомления VK</h2>
                   <p className="settings-section__hint">
-                    Напоминания о занятиях и коды входа от сообщества студии.
+                    Напоминания о занятиях от сообщества студии.
                   </p>
                   {!notificationsAvailable && (
                     <p className="settings-section__note">
@@ -239,6 +241,7 @@ export function SettingsPage({
             </section>
 
             <section className="settings-section lotos-card">
+              <h2 className="settings-section__title">Вопросы и ответы</h2>
               <FaqSection compact />
             </section>
 
@@ -259,7 +262,7 @@ export function SettingsPage({
                 Выйти из аккаунта
               </button>
             </div>
-          </>
+          </RevealStack>
         )}
       </main>
 
@@ -275,13 +278,13 @@ export function SettingsPage({
       )}
 
       {error && (
-        <Snackbar onClose={() => setError(null)} duration={5000}>
+        <Snackbar onClose={() => setError(null)} duration={5000} offsetY={TAB_SNACKBAR_OFFSET}>
           {error}
         </Snackbar>
       )}
 
       {notice && (
-        <Snackbar onClose={() => setNotice(null)} duration={5000}>
+        <Snackbar onClose={() => setNotice(null)} duration={5000} offsetY={TAB_SNACKBAR_OFFSET}>
           {notice}
         </Snackbar>
       )}

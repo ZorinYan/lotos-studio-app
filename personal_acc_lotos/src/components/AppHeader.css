@@ -3,11 +3,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px var(--lotos-space-md);
-  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  min-height: 44px;
+  padding: 8px 16px;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
   background: var(--lotos-header-glass);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--lotos-border);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: var(--lotos-hairline);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -16,26 +18,16 @@
 .app-header__left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
 .app-header__mark {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: var(--lotos-plum);
+  width: 32px;
+  height: 22px;
   flex-shrink: 0;
-}
-
-.app-header__mark-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lotos-orchid-soft);
-  box-shadow: 0 0 0 3px rgba(200, 149, 157, 0.25);
 }
 
 .app-header__brand {
@@ -45,7 +37,7 @@
 .app-header__title {
   margin: 0;
   font-family: var(--lotos-font-display);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.03em;
   color: var(--lotos-text);
@@ -55,13 +47,7 @@
 }
 
 .app-header__tagline {
-  display: block;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lotos-text-muted);
-  margin-top: 2px;
+  display: none;
 }
 
 .app-header__back {
@@ -70,39 +56,38 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--lotos-border);
-  border-radius: var(--lotos-radius-sm);
-  background: var(--lotos-surface);
-  color: var(--lotos-text);
+  margin-left: -8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lotos-orchid);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color var(--lotos-duration-fast) ease;
 }
 
 .app-header__back:active {
-  background: var(--lotos-blush);
+  opacity: 0.55;
 }
 
 .app-header__cabinet {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--lotos-border-strong);
-  border-radius: var(--lotos-radius-sm);
-  background: var(--lotos-surface);
-  color: var(--lotos-text);
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lotos-orchid);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color var(--lotos-duration-fast) ease, border-color var(--lotos-duration-fast) ease;
 }
 
 .app-header__cabinet:active {
-  background: var(--lotos-blush);
+  opacity: 0.55;
 }
 
 .app-header__cabinet svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }

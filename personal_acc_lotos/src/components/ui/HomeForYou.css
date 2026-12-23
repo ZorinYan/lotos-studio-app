@@ -1,0 +1,56 @@
+.home-for-you__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: var(--lotos-space-md);
+}
+
+.home-for-you__title {
+  margin: 0 0 4px;
+}
+
+.home-for-you__subtitle {
+  margin: 0;
+  font-size: var(--lotos-caption);
+  line-height: 1.4;
+  color: var(--lotos-text-secondary);
+}
+
+.home-for-you__link {
+  flex-shrink: 0;
+  margin-top: 2px;
+  border: none;
+  background: transparent;
+  color: var(--lotos-orchid);
+  font-family: var(--lotos-font-body);
+  font-size: var(--lotos-caption);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.home-for-you__list {
+  display: grid;
+  gap: 0;
+}
+
+.home-for-you__empty {
+  padding: var(--lotos-space-lg);
+}
+
+.home-for-you__empty-title {
+  margin: 0 0 6px;
+  font-family: var(--lotos-font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--lotos-text);
+}
+
+.home-for-you__empty-text {
+  margin: 0 0 var(--lotos-space-md);
+  font-size: var(--lotos-caption);
+  line-height: 1.45;
+  color: var(--lotos-text-secondary);
+}

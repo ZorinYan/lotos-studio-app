@@ -1,4 +1,5 @@
 import { Icon28UserCircleOutline } from '@vkontakte/icons'
+import { LotosMark } from './ui/LotosMark'
 import './AppHeader.css'
 
 type AppHeaderProps = {
@@ -31,12 +32,12 @@ export function AppHeader({
           </button>
         ) : (
           <span className="app-header__mark" aria-hidden="true">
-            <span className="app-header__mark-dot" />
+            <LotosMark size={22} bloom={false} />
           </span>
         )}
         <div className="app-header__brand">
           <h1 className="app-header__title">{title}</h1>
-          {!onBack && <span className="app-header__tagline">мой кабинет</span>}
+          {!onBack && <span className="app-header__tagline">студия</span>}
         </div>
       </div>
       {showCabinetButton && onCabinetClick && (

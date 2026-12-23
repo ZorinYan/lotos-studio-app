@@ -1,6 +1,7 @@
 import type { CabinetAbonement } from '../../types/cabinet'
 import { parseAbonementStatus, pluralizeLessons } from '../../utils/format'
 import './AbonementCard.css'
+import { Chevron } from './Chevron'
 
 type AbonementCardProps = {
   item: CabinetAbonement
@@ -66,7 +67,7 @@ export function AbonementCard({ item, onClick }: AbonementCardProps) {
         ) : (
           <span className="abonement-card__expiry abonement-card__expiry--muted">Подробнее</span>
         )}
-        <span className="abonement-card__arrow" aria-hidden="true">→</span>
+        <span className="abonement-card__arrow" aria-hidden="true"><Chevron /></span>
       </div>
     </article>
   )

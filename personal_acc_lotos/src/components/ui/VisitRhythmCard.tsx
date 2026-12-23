@@ -9,7 +9,7 @@ export function VisitRhythmCard({ rhythm }: VisitRhythmCardProps) {
   return (
     <div className="visit-rhythm lotos-card">
       <div className="visit-rhythm__icon" aria-hidden="true">
-        ◦
+        <span className="visit-rhythm__mark" />
       </div>
       <div className="visit-rhythm__text">
         <p className="visit-rhythm__message">{rhythm.message}</p>

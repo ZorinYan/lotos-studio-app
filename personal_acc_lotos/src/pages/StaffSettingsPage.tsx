@@ -1,10 +1,13 @@
-import { ScreenSpinner, Snackbar, Switch } from '@vkontakte/vkui'
+import { Snackbar, Switch } from '@vkontakte/vkui'
 import { useCallback, useEffect, useState } from 'react'
 import { fetchStaffSettings, updateStaffSettings } from '../api/staff'
 import { clearBootCache } from '../api/auth'
 import { ApiError } from '../api/client'
 import { AppHeader } from '../components/AppHeader'
+import { RevealStack } from '../components/ui/RevealStack'
+import { SettingsPageSkeleton } from '../components/ui/skeletons/PageSkeletons'
 import { useLotosTheme } from '../hooks/useLotosTheme'
+import { TAB_SNACKBAR_OFFSET } from '../uiOffsets'
 import './SettingsPage.css'
 
 type StaffSettingsPageProps = {
@@ -57,28 +60,26 @@ export function StaffSettingsPage({ vkUserId }: StaffSettingsPageProps) {
 
       <main className="settings-page__content">
         {loading ? (
-          <div className="settings-page__loading">
-            <ScreenSpinner />
-          </div>
+          <SettingsPageSkeleton />
         ) : (
-          <>
+          <RevealStack>
             <section className="settings-section lotos-card">
               <div className="settings-toggle">
                 <div>
                   <h2 className="settings-section__title">Тёмная тема</h2>
                   <p className="settings-section__hint">
-                    Переключите тему для интерфейса сотрудника. Хранится в БД.
+                    Комфортный тёмный режим с теми же фирменными оттенками Lotos.
                   </p>
                 </div>
                 <Switch checked={isDark} onChange={(event) => handleThemeChange(event.target.checked)} disabled={saving} />
               </div>
             </section>
-          </>
+          </RevealStack>
         )}
       </main>
 
       {error && (
-        <Snackbar onClose={() => setError(null)} duration={5000}>
+        <Snackbar onClose={() => setError(null)} duration={5000} offsetY={TAB_SNACKBAR_OFFSET}>
           {error}
         </Snackbar>
       )}

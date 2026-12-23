@@ -12,57 +12,82 @@
   inset: 0;
   border: none;
   background: var(--lotos-overlay);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   cursor: pointer;
 }
 
 .confirm-modal__card {
   position: relative;
   width: 100%;
-  max-width: 360px;
-  padding: var(--lotos-space-lg);
-  animation: confirm-modal-in 0.22s ease-out;
+  max-width: 270px;
+  padding: 20px 16px 0;
+  border-radius: 14px;
+  background: var(--lotos-surface-elevated);
+  animation: confirm-modal-in 0.22s var(--lotos-ease-out);
   touch-action: auto;
+  text-align: center;
 }
 
 @keyframes confirm-modal-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: scale(1.08);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1);
   }
 }
 
 .confirm-modal__title {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-family: var(--lotos-font-display);
-  font-size: 24px;
+  font-size: 17px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--lotos-text);
 }
 
 .confirm-modal__message {
-  margin: 0 0 var(--lotos-space-lg);
-  font-size: var(--lotos-body);
-  line-height: 1.5;
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.35;
   color: var(--lotos-text-secondary);
 }
 
 .confirm-modal__actions {
   display: grid;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 -16px;
+  border-top: var(--lotos-hairline);
+}
+
+.confirm-modal__actions .lotos-btn {
+  min-height: 44px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--lotos-orchid);
+  font-size: 17px;
+  font-weight: 400;
+  box-shadow: none;
+  filter: none;
+}
+
+.confirm-modal__actions .lotos-btn--secondary {
+  border-right: var(--lotos-hairline);
+  color: var(--lotos-orchid);
+  font-weight: 600;
 }
 
 .confirm-modal__confirm--danger {
-  background: var(--lotos-btn-danger-gradient);
-  color: var(--lotos-text-on-primary);
-  box-shadow: var(--lotos-btn-danger-shadow);
+  color: var(--lotos-danger) !important;
+  font-weight: 600 !important;
+  background: transparent !important;
 }
 
-.confirm-modal__confirm--danger:active {
-  transform: scale(0.98);
+.confirm-modal__actions .lotos-btn--primary {
+  font-weight: 600;
+  background: transparent;
+  color: var(--lotos-orchid);
 }

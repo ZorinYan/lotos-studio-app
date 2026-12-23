@@ -1,4 +1,5 @@
 import type { PracticeDashboardData } from '../../utils/practiceAnalytics'
+import { CountUp } from './CountUp'
 import { ProgressRing } from './ProgressRing'
 import { VisitActivityChart } from './VisitActivityChart'
 import { VisitRhythmCard } from './VisitRhythmCard'
@@ -63,7 +64,7 @@ function ServiceChart({ buckets }: { buckets: PracticeDashboardData['serviceBuck
           <div key={item.title} className="practice-services__row">
             <div className="practice-services__meta">
               <span className="practice-services__name">{item.title}</span>
-              <span className="practice-services__count">{item.count}</span>
+              <span className="practice-services__count"><CountUp value={item.count} /></span>
             </div>
             <div className="practice-services__track">
               <div
@@ -116,7 +117,7 @@ function MonthlyGoalRing({ goal }: { goal: NonNullable<PracticeDashboardData['mo
             strokeWidth={7}
             label={`${goal.current} из ${goal.goal} визитов в этом месяце`}
           >
-            <span className="practice-month-goal__ring-num">{goal.current}</span>
+            <span className="practice-month-goal__ring-num"><CountUp value={goal.current} delay={300} /></span>
             <span className="practice-month-goal__ring-label">из {goal.goal}</span>
           </ProgressRing>
         </div>
@@ -187,10 +188,6 @@ export function PracticeSection({ data }: PracticeSectionProps) {
   return (
     <section className="cabinet-section practice-section">
       <h3 className="lotos-section-title">Моя практика</h3>
-
-      {data.tenureLine && (
-        <p className="practice-tenure">{data.tenureLine}</p>
-      )}
 
       {data.rhythm && (
         <div className="practice-section__rhythm">
