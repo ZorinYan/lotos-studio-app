@@ -14,7 +14,18 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash         TEXT,
   logged_in             BOOLEAN DEFAULT FALSE,
   color_scheme          TEXT DEFAULT 'light',
-  welcome_banner_seen   BOOLEAN DEFAULT FALSE
+  welcome_banner_seen   BOOLEAN DEFAULT FALSE,
+  privacy_consent_at    TIMESTAMPTZ,
+  privacy_consent_version TEXT
+);
+
+CREATE TABLE IF NOT EXISTS demo_sessions (
+  vk_user_id            BIGINT PRIMARY KEY,
+  logged_in             BOOLEAN DEFAULT FALSE,
+  color_scheme          TEXT DEFAULT 'light',
+  welcome_banner_seen   BOOLEAN DEFAULT FALSE,
+  favorite_staff_id     INTEGER,
+  favorite_staff_name   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS reminder_log (
@@ -59,3 +70,12 @@ CREATE INDEX IF NOT EXISTS idx_staff_accounts_vk_user_id
 -- ALTER TABLE users ADD COLUMN IF NOT EXISTS logged_in BOOLEAN DEFAULT FALSE;
 -- ALTER TABLE users ADD COLUMN IF NOT EXISTS color_scheme TEXT DEFAULT 'light';
 -- ALTER TABLE users ADD COLUMN IF NOT EXISTS welcome_banner_seen BOOLEAN DEFAULT FALSE;
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS privacy_consent_at TIMESTAMPTZ;
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS privacy_consent_version TEXT;
+
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE staff_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE demo_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reminder_log ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE users, staff_accounts, demo_sessions, reminder_log FROM anon, authenticated;

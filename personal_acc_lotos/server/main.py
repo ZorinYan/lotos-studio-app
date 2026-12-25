@@ -80,10 +80,12 @@ async def lifespan(_app: FastAPI):
     from _lib_path import ensure_lib_path
 
     ensure_lib_path()
-    from utils.sqlite_db import close_db, init_db  # noqa: E402
+    from utils.postgres import close_pool, database_configured, ensure_schema  # noqa: E402
 
     reset_runtime_state()
-    init_db()
+    if not database_configured():
+        raise RuntimeError("DATABASE_URL не задан")
+    ensure_schema()
 
     logger.info("API worker started (runtime state clean)")
     _keepalive = start_from_env()
@@ -91,7 +93,7 @@ async def lifespan(_app: FastAPI):
     if _keepalive is not None:
         _keepalive.stop()
         _keepalive = None
-    close_db()
+    close_pool()
     reset_runtime_state()
 
 

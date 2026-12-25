@@ -1,11 +1,13 @@
-"""Пользователи мини-приложения в локальном SQLite."""
+"""Пользователи мини-приложения в PostgreSQL (Supabase)."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from utils.sqlite_db import row_to_dict, run_db
+from psycopg.types.json import Json
+
+from utils.postgres import run_db
 
 _FIELD_TO_COLUMN = {
     "phone": "phone",
@@ -89,24 +91,24 @@ def _row_to_entry(row: dict | None) -> dict:
 
 def _prepare_column_value(column: str, value: Any) -> Any:
     if column == "last_booking" and value is not None:
-        return json.dumps(value, ensure_ascii=False)
+        return Json(value)
     if column in _BOOL_COLUMNS:
-        return 1 if value else 0
+        return bool(value)
     return value
 
 
 def _fetch_row(vk_user_id: int) -> dict | None:
     def query(cur):
-        cur.execute("SELECT * FROM users WHERE vk_user_id = ?", (vk_user_id,))
-        return row_to_dict(cur.fetchone())
+        cur.execute("SELECT * FROM users WHERE vk_user_id = %s", (vk_user_id,))
+        return cur.fetchone()
 
     return run_db(query, commit=False)
 
 
 def fetch_row_by_phone(phone: str) -> dict | None:
     def query(cur):
-        cur.execute("SELECT * FROM users WHERE phone = ? LIMIT 1", (phone,))
-        row = row_to_dict(cur.fetchone())
+        cur.execute("SELECT * FROM users WHERE phone = %s LIMIT 1", (phone,))
+        row = cur.fetchone()
         if row and row.get("last_booking"):
             row["last_booking"] = _parse_last_booking(row.get("last_booking"))
         return row
@@ -198,7 +200,7 @@ def update_user_entry(vk_user_id: int, **fields) -> dict:
         params: list[Any] = []
 
         for column, value in updates.items():
-            set_parts.append(f"{column} = ?")
+            set_parts.append(f"{column} = %s")
             params.append(value)
         for column in clears:
             set_parts.append(f"{column} = NULL")
@@ -206,32 +208,32 @@ def update_user_entry(vk_user_id: int, **fields) -> dict:
         if set_parts:
             params.append(vk_user_id)
             cur.execute(
-                f"UPDATE users SET {', '.join(set_parts)} WHERE vk_user_id = ?",
+                f"UPDATE users SET {', '.join(set_parts)} WHERE vk_user_id = %s",
                 params,
             )
             if cur.rowcount:
-                cur.execute("SELECT * FROM users WHERE vk_user_id = ?", (vk_user_id,))
-                return _row_to_entry(row_to_dict(cur.fetchone()))
+                cur.execute("SELECT * FROM users WHERE vk_user_id = %s", (vk_user_id,))
+                return _row_to_entry(cur.fetchone())
 
             phone = updates.get("phone")
             if not phone:
                 raise LookupError(f"user {vk_user_id} not found")
 
             columns = ["vk_user_id", *updates.keys()]
-            placeholders = ["?"] * len(columns)
+            placeholders = ["%s"] * len(columns)
             values = [vk_user_id, *updates.values()]
             cur.execute(
                 f"INSERT INTO users ({', '.join(columns)}) VALUES ({', '.join(placeholders)})",
                 values,
             )
-            cur.execute("SELECT * FROM users WHERE vk_user_id = ?", (vk_user_id,))
-            row = row_to_dict(cur.fetchone())
+            cur.execute("SELECT * FROM users WHERE vk_user_id = %s", (vk_user_id,))
+            row = cur.fetchone()
             if row is None:
                 raise LookupError(f"user {vk_user_id} not found")
             return _row_to_entry(row)
 
-        cur.execute("SELECT * FROM users WHERE vk_user_id = ?", (vk_user_id,))
-        row = row_to_dict(cur.fetchone())
+        cur.execute("SELECT * FROM users WHERE vk_user_id = %s", (vk_user_id,))
+        row = cur.fetchone()
         if row is None:
             raise LookupError(f"user {vk_user_id} not found")
         return _row_to_entry(row)
@@ -259,7 +261,7 @@ def set_phone(vk_user_id: int, phone: str) -> None:
 
 def clear_phone(vk_user_id: int) -> None:
     def delete(cur):
-        cur.execute("DELETE FROM users WHERE vk_user_id = ?", (vk_user_id,))
+        cur.execute("DELETE FROM users WHERE vk_user_id = %s", (vk_user_id,))
 
     run_db(delete)
 
@@ -281,7 +283,7 @@ def has_password_for_phone(phone: str) -> bool:
             """
             SELECT 1
             FROM users
-            WHERE phone = ? AND password_hash IS NOT NULL
+            WHERE phone = %s AND password_hash IS NOT NULL
             LIMIT 1
             """,
             (phone,),
@@ -317,7 +319,7 @@ def upsert_verified_user(
             """
             SELECT vk_user_id
             FROM users
-            WHERE phone = ? AND vk_user_id <> ?
+            WHERE phone = %s AND vk_user_id <> %s
             LIMIT 1
             """,
             (phone, vk_user_id),
@@ -329,16 +331,16 @@ def upsert_verified_user(
                     "Этот номер уже привязан к другому аккаунту VK. "
                     "Войдите с того аккаунта VK, к которому номер уже привязан."
                 )
-            cur.execute("DELETE FROM users WHERE vk_user_id = ?", (int(other["vk_user_id"]),))
+            cur.execute("DELETE FROM users WHERE vk_user_id = %s", (int(other["vk_user_id"]),))
 
         cur.execute(
             """
             INSERT INTO users (vk_user_id, phone, client_name, logged_in, password_hash)
-            VALUES (?, ?, ?, 0, NULL)
-            ON CONFLICT(vk_user_id) DO UPDATE SET
-              phone = excluded.phone,
-              client_name = excluded.client_name,
-              logged_in = 0,
+            VALUES (%s, %s, %s, FALSE, NULL)
+            ON CONFLICT (vk_user_id) DO UPDATE SET
+              phone = EXCLUDED.phone,
+              client_name = EXCLUDED.client_name,
+              logged_in = FALSE,
               password_hash = NULL
             """,
             (vk_user_id, phone, client_name),
@@ -352,10 +354,10 @@ def save_password(vk_user_id: int, phone: str, password_hash: str) -> None:
         cur.execute(
             """
             UPDATE users
-            SET password_hash = ?,
+            SET password_hash = %s,
                 auth_method = 'password',
-                logged_in = 1
-            WHERE vk_user_id = ? AND phone = ?
+                logged_in = TRUE
+            WHERE vk_user_id = %s AND phone = %s
             """,
             (password_hash, vk_user_id, phone),
         )
@@ -373,8 +375,8 @@ def finish_password_login(vk_user_id: int, phone: str, row: dict) -> None:
             cur.execute(
                 """
                 UPDATE users
-                SET logged_in = 1, auth_method = COALESCE(auth_method, 'password')
-                WHERE vk_user_id = ? AND phone = ?
+                SET logged_in = TRUE, auth_method = COALESCE(auth_method, 'password')
+                WHERE vk_user_id = %s AND phone = %s
                 """,
                 (vk_user_id, phone),
             )
@@ -383,30 +385,35 @@ def finish_password_login(vk_user_id: int, phone: str, row: dict) -> None:
             return
 
         last_booking = row.get("last_booking")
+        if isinstance(last_booking, str):
+            last_booking = _parse_last_booking(last_booking)
         if isinstance(last_booking, dict):
-            last_booking = json.dumps(last_booking, ensure_ascii=False)
+            last_booking = Json(last_booking)
 
-        cur.execute("DELETE FROM users WHERE vk_user_id = ?", (owner_vk_user_id,))
+        cur.execute("DELETE FROM users WHERE vk_user_id = %s", (owner_vk_user_id,))
         cur.execute(
             """
             INSERT INTO users (
               vk_user_id, phone, client_name, password_hash, auth_method,
               favorite_staff_id, favorite_staff_name, last_booking,
-              notifications_enabled, color_scheme, welcome_banner_seen, logged_in
+              notifications_enabled, color_scheme, welcome_banner_seen,
+              privacy_consent_at, privacy_consent_version, logged_in
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
-            ON CONFLICT(vk_user_id) DO UPDATE SET
-              phone = excluded.phone,
-              client_name = excluded.client_name,
-              password_hash = excluded.password_hash,
-              auth_method = excluded.auth_method,
-              favorite_staff_id = excluded.favorite_staff_id,
-              favorite_staff_name = excluded.favorite_staff_name,
-              last_booking = excluded.last_booking,
-              notifications_enabled = excluded.notifications_enabled,
-              color_scheme = excluded.color_scheme,
-              welcome_banner_seen = excluded.welcome_banner_seen,
-              logged_in = 1
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+            ON CONFLICT (vk_user_id) DO UPDATE SET
+              phone = EXCLUDED.phone,
+              client_name = EXCLUDED.client_name,
+              password_hash = EXCLUDED.password_hash,
+              auth_method = EXCLUDED.auth_method,
+              favorite_staff_id = EXCLUDED.favorite_staff_id,
+              favorite_staff_name = EXCLUDED.favorite_staff_name,
+              last_booking = EXCLUDED.last_booking,
+              notifications_enabled = EXCLUDED.notifications_enabled,
+              color_scheme = EXCLUDED.color_scheme,
+              welcome_banner_seen = EXCLUDED.welcome_banner_seen,
+              privacy_consent_at = EXCLUDED.privacy_consent_at,
+              privacy_consent_version = EXCLUDED.privacy_consent_version,
+              logged_in = TRUE
             """,
             (
                 vk_user_id,
@@ -417,9 +424,11 @@ def finish_password_login(vk_user_id: int, phone: str, row: dict) -> None:
                 row.get("favorite_staff_id"),
                 row.get("favorite_staff_name"),
                 last_booking,
-                1 if row.get("notifications_enabled") else 0,
+                bool(row.get("notifications_enabled")),
                 row.get("color_scheme") or "light",
-                1 if row.get("welcome_banner_seen") else 0,
+                bool(row.get("welcome_banner_seen")),
+                row.get("privacy_consent_at"),
+                row.get("privacy_consent_version"),
             ),
         )
 
@@ -444,13 +453,13 @@ def clear_session(vk_user_id: int) -> None:
         cur.execute(
             """
             UPDATE users
-            SET logged_in = 0
-            WHERE vk_user_id = ? AND password_hash IS NOT NULL
+            SET logged_in = FALSE
+            WHERE vk_user_id = %s AND password_hash IS NOT NULL
             """,
             (vk_user_id,),
         )
         if cur.rowcount == 0:
-            cur.execute("DELETE FROM users WHERE vk_user_id = ?", (vk_user_id,))
+            cur.execute("DELETE FROM users WHERE vk_user_id = %s", (vk_user_id,))
 
     run_db(mutate)
 

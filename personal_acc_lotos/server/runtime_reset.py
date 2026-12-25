@@ -16,7 +16,7 @@ def reset_runtime_state() -> None:
     from dev_impersonation import clear_all_sessions
     from staff_resolver import clear_staff_directory_cache
     from staff_auth_service import clear_pending_staff_auth
-    from utils.sqlite_db import reset_sqlite_state
+    from utils.postgres import reset_pg_state
 
     clear_all_client_caches()
     invalidate_schedule_cache(None)
@@ -25,5 +25,5 @@ def reset_runtime_state() -> None:
     clear_pending_staff_auth()
     clear_staff_directory_cache()
     clear_all_sessions()
-    reset_sqlite_state()
+    reset_pg_state()
     logger.debug("Runtime state reset")

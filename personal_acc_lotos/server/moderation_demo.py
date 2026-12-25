@@ -11,7 +11,7 @@ ensure_lib_path()
 
 from utils.dates import format_date_short, format_datetime_short, studio_now, studio_today  # noqa: E402
 from utils.phone import format_phone_display  # noqa: E402
-from utils.sqlite_db import run_db  # noqa: E402
+from utils.postgres import run_db  # noqa: E402
 
 DEMO_PHONE = "79000000000"
 DEMO_PASSWORD = "qwerty123654"
@@ -61,8 +61,8 @@ def login_demo_user(vk_user_id: int) -> None:
         cur.execute(
             """
             INSERT INTO demo_sessions (vk_user_id, logged_in)
-            VALUES (?, 1)
-            ON CONFLICT(vk_user_id) DO UPDATE SET logged_in = 1
+            VALUES (%s, TRUE)
+            ON CONFLICT (vk_user_id) DO UPDATE SET logged_in = TRUE
             """,
             (vk_user_id,),
         )
@@ -73,7 +73,7 @@ def login_demo_user(vk_user_id: int) -> None:
 def logout_demo_user(vk_user_id: int) -> None:
     def mutate(cur):
         cur.execute(
-            "UPDATE demo_sessions SET logged_in = 0 WHERE vk_user_id = ?",
+            "UPDATE demo_sessions SET logged_in = FALSE WHERE vk_user_id = %s",
             (vk_user_id,),
         )
 
@@ -89,21 +89,21 @@ def update_demo_entry(vk_user_id: int, **fields) -> dict:
     }
     updates = {key: value for key, value in fields.items() if key in allowed}
     if "welcome_banner_seen" in updates:
-        updates["welcome_banner_seen"] = 1 if updates["welcome_banner_seen"] else 0
+        updates["welcome_banner_seen"] = bool(updates["welcome_banner_seen"])
 
     def mutate(cur):
         cur.execute(
             """
             INSERT INTO demo_sessions (vk_user_id, logged_in)
-            VALUES (?, 1)
-            ON CONFLICT(vk_user_id) DO NOTHING
+            VALUES (%s, TRUE)
+            ON CONFLICT (vk_user_id) DO NOTHING
             """,
             (vk_user_id,),
         )
         if updates:
-            assignments = ", ".join(f"{column} = ?" for column in updates)
+            assignments = ", ".join(f"{column} = %s" for column in updates)
             cur.execute(
-                f"UPDATE demo_sessions SET {assignments} WHERE vk_user_id = ?",
+                f"UPDATE demo_sessions SET {assignments} WHERE vk_user_id = %s",
                 [*updates.values(), vk_user_id],
             )
 
@@ -237,7 +237,7 @@ def load_demo_abonements() -> dict:
 def _fetch_session(vk_user_id: int) -> dict | None:
     def query(cur):
         cur.execute(
-            "SELECT * FROM demo_sessions WHERE vk_user_id = ?",
+            "SELECT * FROM demo_sessions WHERE vk_user_id = %s",
             (vk_user_id,),
         )
         row = cur.fetchone()
