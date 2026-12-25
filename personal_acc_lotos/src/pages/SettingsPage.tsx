@@ -25,6 +25,7 @@ type SettingsPageProps = {
   phoneDisplay: string | null
   clientName: string | null
   vkGroupId?: number
+  onStartTour?: () => void
   onLogout: () => void | Promise<void>
 }
 
@@ -33,6 +34,7 @@ export function SettingsPage({
   phoneDisplay,
   clientName,
   vkGroupId,
+  onStartTour,
   onLogout,
 }: SettingsPageProps) {
   const { isDark, setColorScheme } = useLotosTheme()
@@ -245,6 +247,22 @@ export function SettingsPage({
                 <a href="/terms.html">Пользовательское соглашение</a>
               </div>
             </section>
+
+            {onStartTour && (
+              <section className="settings-section lotos-card">
+                <div className="settings-toggle">
+                  <div>
+                    <h2 className="settings-section__title">Как всё устроено</h2>
+                    <p className="settings-section__hint">
+                      Короткое знакомство с разделами приложения.
+                    </p>
+                  </div>
+                  <button type="button" className="settings-tour__button" onClick={onStartTour}>
+                    Показать
+                  </button>
+                </div>
+              </section>
+            )}
 
             <section className="settings-section lotos-card">
               <h2 className="settings-section__title">Вопросы и ответы</h2>

@@ -10,6 +10,7 @@ import { fetchSettings } from './api/settings'
 import { ApiError } from './api/client'
 import { registerSessionExpiredHandler } from './api/session'
 import { AppTabShell } from './components/AppTabShell'
+import { AppTour } from './components/AppTour'
 import { LotosSplash } from './components/ui/LotosSplash'
 import { WelcomeBanner } from './components/WelcomeBanner'
 import type { AppTab } from './components/BottomNav'
@@ -27,6 +28,7 @@ import { StaffSchedulePage } from './pages/StaffSchedulePage'
 import { LotosThemeProvider, useLotosTheme } from './hooks/useLotosTheme'
 import { useVkApp } from './hooks/useVkApp'
 import { markWelcomeBannerSeen } from './utils/welcomeBanner'
+import { isAppTourSeen, markAppTourSeen } from './utils/appTour'
 import './App.css'
 
 type Screen = 'loading' | 'auth' | AppTab
@@ -59,6 +61,7 @@ function AppContent() {
   const [guestSchedule, setGuestSchedule] = useState(false)
   const [authenticated, setAuthenticated] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
   const [privacyAccepted, setPrivacyAccepted] = useState(() => hasPrivacyConsent())
 
   const applyUserPrefs = useCallback(
@@ -243,6 +246,21 @@ function AppContent() {
       void markWelcomeBannerSeen(vkUser.id)
     }
     setWelcomeOpen(false)
+    if (vkUser && !isAppTourSeen(vkUser.id)) {
+      setScreen('home')
+      setTourOpen(true)
+    }
+  }, [vkUser])
+
+  const handleTourStep = useCallback((tab: AppTab) => {
+    setGuestSchedule(false)
+    setScreen(tab)
+  }, [])
+
+  const handleTourFinish = useCallback(() => {
+    if (vkUser) markAppTourSeen(vkUser.id)
+    setTourOpen(false)
+    setScreen('home')
   }, [vkUser])
 
   const handleGuestScheduleBack = useCallback(() => {
@@ -276,6 +294,7 @@ function AppContent() {
     setAuthenticated(false)
     setGuestSchedule(false)
     setWelcomeOpen(false)
+    setTourOpen(false)
     setBootError(null)
     setScreen('auth')
     void logout(vkUser.id).catch(() => {
@@ -302,6 +321,7 @@ function AppContent() {
       setAuthenticated(false)
       setGuestSchedule(false)
       setWelcomeOpen(false)
+      setTourOpen(false)
       setBootError(
         message ?? 'Сессия завершена. Войдите снова по номеру телефона.',
       )
@@ -477,6 +497,7 @@ function AppContent() {
           phoneDisplay={phoneDisplay}
           clientName={clientName}
           vkGroupId={config?.vkGroupId}
+          onStartTour={() => setTourOpen(true)}
           onLogout={handleLogout}
         />
       )
@@ -503,6 +524,9 @@ function AppContent() {
           clientName={clientName}
           onClose={handleWelcomeClose}
         />
+      )}
+      {tourOpen && showTabShell && userRole === 'client' && (
+        <AppTour tabs={tabsForRole} onStepChange={handleTourStep} onFinish={handleTourFinish} />
       )}
     </LotosAppShell>
   )

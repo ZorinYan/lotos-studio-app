@@ -69,6 +69,7 @@ export function BottomNav({ active, onSelect, tabs }: BottomNavProps) {
             type="button"
             className={`bottom-nav__item${isActive ? ' bottom-nav__item--active' : ''}`}
             aria-current={isActive ? 'page' : undefined}
+            data-tour-tab={id}
             onClick={() => {
               if (!isActive) tapSelection()
               onSelect(id)
