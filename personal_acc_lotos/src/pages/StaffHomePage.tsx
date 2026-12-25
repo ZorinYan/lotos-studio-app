@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { prefetchStaffHome, readStaffHomeCache, waitStaffHome } from '../api/homePrefetch'
 import { fetchStaffHome, type StaffHomeData } from '../api/staff'
 import { ApiError } from '../api/client'
 import { AppHeader } from '../components/AppHeader'
@@ -21,17 +22,26 @@ export function StaffHomePage({
   phoneDisplay,
   onLogout,
 }: StaffHomePageProps) {
-  const [loading, setLoading] = useState(true)
+  const cachedHome = readStaffHomeCache(vkUserId)
+  const [loading, setLoading] = useState(!cachedHome)
   const [error, setError] = useState<string | null>(null)
-  const [data, setData] = useState<StaffHomeData | null>(null)
+  const [data, setData] = useState<StaffHomeData | null>(cachedHome)
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
+      const cached = readStaffHomeCache(vkUserId)
+      if (cached) {
+        setData(cached)
+        setLoading(false)
+        setError(null)
+        return
+      }
       setLoading(true)
       setError(null)
       try {
-        const home = await fetchStaffHome(vkUserId)
+        const prefetched = await waitStaffHome(vkUserId)
+        const home = prefetched ?? (await prefetchStaffHome(vkUserId)) ?? (await fetchStaffHome(vkUserId))
         if (!cancelled) {
           setData(home)
         }

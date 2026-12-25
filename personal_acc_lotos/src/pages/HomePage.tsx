@@ -1,14 +1,19 @@
 import { Snackbar } from '@vkontakte/vkui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { fetchAbonements, type AbonementsData } from '../api/abonement'
-import { fetchHome } from '../api/home'
 import { fetchRebookSlots } from '../api/schedule'
 import { ApiError } from '../api/client'
 import {
-  getPageCache,
+  loadHomeBundle,
+  readHomeCache,
+  resetHomePrefetch,
+  waitClientHome,
+  warmupClientTabs,
+} from '../api/homePrefetch'
+import {
+  abonementsCacheKey,
   homeCacheKey,
+  invalidatePageCache,
   invalidateUserPageCaches,
-  setPageCache,
 } from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { FirstVisitTips } from '../components/ui/FirstVisitTips'
@@ -28,53 +33,11 @@ import { HomePageSkeleton } from '../components/ui/skeletons/PageSkeletons'
 import type { StudioContactTopic } from '../content/studioGuide'
 import { StudioContactSheet } from '../components/ui/StudioContactSheet'
 import type { HomeData, HomeHint, HomeHintAction } from '../types/home'
-import type { CabinetAbonement } from '../types/cabinet'
 import type { UserRecord } from '../types/records'
 import type { RebookData, ScheduleClass } from '../types/schedule'
 import { buildHomeStatusLine } from '../utils/homeStatus'
 import { TAB_SNACKBAR_OFFSET } from '../uiOffsets'
 import './HomePage.css'
-
-function isInactiveAbonementStatus(status: string): boolean {
-  const text = status.toLowerCase()
-  return ['просроч', 'законч', 'архив', 'исчерп', 'замороз', 'заверш'].some((marker) =>
-    text.includes(marker),
-  )
-}
-
-function resolveHomeAbonement(
-  home: HomeData | undefined,
-  abonements: AbonementsData | undefined,
-): CabinetAbonement | null {
-  if (abonements?.primary) {
-    return abonements.primary
-  }
-  if (home?.abonement) {
-    return home.abonement
-  }
-  const items = abonements?.abonements ?? []
-  if (!items.length) {
-    return null
-  }
-  return (
-    items.find((item) => !item.isFrozen && !isInactiveAbonementStatus(item.status))
-    ?? items[0]
-  )
-}
-
-function readHomeCache(cacheKey: string): HomeData | null {
-  const cached = getPageCache<HomeData | { homeData: HomeData }>(cacheKey)
-  if (!cached) {
-    return null
-  }
-  if ('homeData' in cached && cached.homeData && 'forYou' in cached.homeData) {
-    return cached.homeData
-  }
-  if ('studioName' in cached && 'forYou' in cached) {
-    return cached
-  }
-  return null
-}
 
 /** Критичные подсказки — остальное уже отражено в hero/фокусе */
 function buildHeroKicker(now: Date): string {
@@ -148,31 +111,28 @@ export function HomePage({
       setLoading(true)
     } else {
       setRefreshing(true)
-      invalidateUserPageCaches(vkUserId)
+      resetHomePrefetch()
+      invalidatePageCache(cacheKey)
+      invalidatePageCache(abonementsCacheKey(vkUserId))
     }
     setError(null)
 
-    const [homeResult, abonementResult] = await Promise.allSettled([
-      fetchHome(vkUserId, isRefresh),
-      fetchAbonements(vkUserId),
-    ])
-
-    let abonementsData: AbonementsData | undefined
-    if (abonementResult.status === 'fulfilled') {
-      abonementsData = abonementResult.value
+    if (!isRefresh) {
+      const prefetched = await waitClientHome(vkUserId)
+      const cachedAfterPrefetch = prefetched ?? readHomeCache(cacheKey)
+      if (cachedAfterPrefetch) {
+        setHomeData(cachedAfterPrefetch)
+        setLoading(false)
+        setError(null)
+        return
+      }
     }
 
-    if (homeResult.status === 'fulfilled') {
-      const home = homeResult.value
-      const nextHome = {
-        ...home,
-        abonement: resolveHomeAbonement(home, abonementsData),
-      }
+    try {
+      const nextHome = await loadHomeBundle(vkUserId, isRefresh)
       setHomeData(nextHome)
-      setPageCache(cacheKey, nextHome)
-    } else {
+    } catch (reason) {
       setHomeData(null)
-      const reason = homeResult.reason
       const message =
         reason instanceof ApiError ? reason.message : 'Не удалось загрузить данные главной'
       setError(message)
@@ -185,6 +145,16 @@ export function HomePage({
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    warmupClientTabs(vkUserId)
+  }, [vkUserId])
+
+  const reloadAfterChange = useCallback(async () => {
+    resetHomePrefetch()
+    invalidateUserPageCaches(vkUserId)
+    await load(true)
+  }, [load, vkUserId])
 
   const handleBookAgain = useCallback(async () => {
     setRebookLoading(true)
@@ -381,7 +351,7 @@ export function HomePage({
           vkUserId={vkUserId}
           studioName={displayStudio}
           onClose={() => setRebookData(null)}
-          onBooked={() => void load(true)}
+          onBooked={() => void reloadAfterChange()}
           onError={setError}
         />
       )}
@@ -396,7 +366,7 @@ export function HomePage({
           onClose={() => setSelectedClass(null)}
           onBooked={() => {
             setSelectedClass(null)
-            void load(true)
+            void reloadAfterChange()
           }}
           onError={setError}
         />
@@ -408,7 +378,7 @@ export function HomePage({
           vkUserId={vkUserId}
           studioName={displayStudio}
           onClose={() => setSelectedRecord(null)}
-          onCancelled={() => void load(true)}
+          onCancelled={() => void reloadAfterChange()}
           onError={setError}
         />
       )}

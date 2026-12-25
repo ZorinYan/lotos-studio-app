@@ -2,6 +2,12 @@ import { Snackbar } from '@vkontakte/vkui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchSchedule, fetchScheduleFilters } from '../api/schedule'
 import { ApiError } from '../api/client'
+import {
+  getPageCache,
+  invalidatePageCache,
+  scheduleCacheKey,
+  setPageCache,
+} from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { RevealStack } from '../components/ui/RevealStack'
@@ -30,11 +36,14 @@ export function StaffSchedulePage({
   studioName,
   onBack,
 }: StaffSchedulePageProps) {
-  const [selectedDate, setSelectedDate] = useState(localTodayIso)
-  const [data, setData] = useState<ScheduleData | null>(null)
-  const [filterOptions, setFilterOptions] = useState<ScheduleFilterOptions | null>(null)
+  const initialDate = localTodayIso()
+  const initialSchedule = getPageCache<ScheduleData>(scheduleCacheKey(initialDate))
+  const initialFilters = getPageCache<ScheduleFilterOptions>('schedule-filters')
+  const [selectedDate, setSelectedDate] = useState(initialDate)
+  const [data, setData] = useState<ScheduleData | null>(initialSchedule)
+  const [filterOptions, setFilterOptions] = useState<ScheduleFilterOptions | null>(initialFilters)
   const [serviceKey, setServiceKey] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialSchedule)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedClass, setSelectedClass] = useState<ScheduleClass | null>(null)
@@ -42,19 +51,42 @@ export function StaffSchedulePage({
 
   const load = useCallback(async (date: string, isRefresh = false) => {
     const requestId = ++loadSeq.current
-    if (isRefresh) setRefreshing(true)
-    else setLoading(true)
+    const key = scheduleCacheKey(date)
+    if (!isRefresh) {
+      const hit = getPageCache<ScheduleData>(key)
+      if (hit) {
+        setData(hit)
+        setLoading(false)
+        setError(null)
+        return
+      }
+      setLoading(true)
+    } else {
+      setRefreshing(true)
+      invalidatePageCache(key)
+      invalidatePageCache('schedule-filters')
+    }
     setError(null)
 
     try {
       const [schedule, filters] = await Promise.all([
         fetchSchedule(date, isRefresh),
-        isRefresh ? fetchScheduleFilters(true) : Promise.resolve(null),
+        isRefresh || !getPageCache('schedule-filters')
+          ? fetchScheduleFilters(isRefresh)
+          : Promise.resolve(getPageCache<ScheduleFilterOptions>('schedule-filters')),
       ])
 
-      if (requestId !== loadSeq.current) return
+      if (requestId !== loadSeq.current) {
+        setPageCache(scheduleCacheKey(schedule.date), schedule)
+        if (filters) setPageCache('schedule-filters', filters)
+        return
+      }
       setData(schedule)
-      if (filters) setFilterOptions(filters)
+      setPageCache(scheduleCacheKey(schedule.date), schedule)
+      if (filters) {
+        setFilterOptions(filters)
+        setPageCache('schedule-filters', filters)
+      }
     } catch (err) {
       if (requestId !== loadSeq.current) return
       const message = err instanceof ApiError ? err.message : 'Не удалось загрузить расписание'
@@ -72,8 +104,16 @@ export function StaffSchedulePage({
   }, [load, selectedDate])
 
   useEffect(() => {
+    const cachedFilters = getPageCache<ScheduleFilterOptions>('schedule-filters')
+    if (cachedFilters) {
+      setFilterOptions(cachedFilters)
+      return
+    }
     void fetchScheduleFilters()
-      .then(setFilterOptions)
+      .then((filters) => {
+        setFilterOptions(filters)
+        setPageCache('schedule-filters', filters)
+      })
       .catch(() => setFilterOptions(null))
   }, [])
 

@@ -9,6 +9,11 @@ export type AbonementsData = {
 }
 
 /** Остаток занятий — всегда без кэша на сервере. */
-export function fetchAbonements(vkUserId: number) {
-  return apiFetch<AbonementsData>(`/api/abonement?vk_user_id=${vkUserId}`)
+export function fetchAbonements(
+  vkUserId: number,
+  options?: { silentSessionExpiry?: boolean },
+) {
+  return apiFetch<AbonementsData>(`/api/abonement?vk_user_id=${vkUserId}`, {
+    silentSessionExpiry: options?.silentSessionExpiry,
+  })
 }

@@ -1,13 +1,17 @@
 import { Snackbar } from '@vkontakte/vkui'
 import { useCallback, useEffect, useState } from 'react'
-import { fetchAbonements } from '../api/abonement'
-import { fetchCabinet } from '../api/cabinet'
 import { ApiError } from '../api/client'
 import {
+  loadCabinetBundle,
+  readCabinetCache,
+  resetHomePrefetch,
+  waitCabinet,
+} from '../api/homePrefetch'
+import {
+  abonementsCacheKey,
   cabinetCacheKey,
-  getPageCache,
+  invalidatePageCache,
   invalidateUserPageCaches,
-  setPageCache,
 } from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { AbonementCard } from '../components/ui/AbonementCard'
@@ -38,7 +42,7 @@ type CabinetPageProps = {
 
 export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRecords }: CabinetPageProps) {
   const cacheKey = cabinetCacheKey(vkUserId)
-  const cached = getPageCache<CabinetData>(cacheKey)
+  const cached = readCabinetCache(vkUserId)
 
   const [data, setData] = useState<CabinetData | null>(cached)
   const [loading, setLoading] = useState(!cached)
@@ -51,7 +55,7 @@ export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRec
 
   const load = useCallback(async (isRefresh = false) => {
     if (!isRefresh) {
-      const hit = getPageCache<CabinetData>(cacheKey)
+      const hit = readCabinetCache(vkUserId)
       if (hit) {
         setData(hit)
         setLoading(false)
@@ -61,33 +65,26 @@ export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRec
       setLoading(true)
     } else {
       setRefreshing(true)
-      invalidateUserPageCaches(vkUserId)
+      resetHomePrefetch()
+      invalidatePageCache(cacheKey)
+      invalidatePageCache(abonementsCacheKey(vkUserId))
     }
     setError(null)
 
-    try {
-      const [cabinetResult, abonementResult] = await Promise.allSettled([
-        fetchCabinet(vkUserId, isRefresh),
-        fetchAbonements(vkUserId),
-      ])
-
-      if (cabinetResult.status === 'fulfilled') {
-        let cabinet = cabinetResult.value
-        if (abonementResult.status === 'fulfilled') {
-          cabinet = {
-            ...cabinet,
-            abonements: abonementResult.value.abonements,
-          }
-        }
-        setData(cabinet)
-        setPageCache(cacheKey, cabinet)
-      } else {
-        setError(
-          cabinetResult.reason instanceof ApiError
-            ? cabinetResult.reason.message
-            : 'Не удалось загрузить кабинет',
-        )
+    if (!isRefresh) {
+      const prefetched = await waitCabinet(vkUserId)
+      const cachedAfterPrefetch = prefetched ?? readCabinetCache(vkUserId)
+      if (cachedAfterPrefetch) {
+        setData(cachedAfterPrefetch)
+        setLoading(false)
+        setError(null)
+        return
       }
+    }
+
+    try {
+      const cabinet = await loadCabinetBundle(vkUserId, isRefresh)
+      setData(cabinet)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось загрузить кабинет')
     } finally {
@@ -262,7 +259,11 @@ export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRec
           vkUserId={vkUserId}
           studioName={studioName}
           onClose={() => setSelectedRecord(null)}
-          onCancelled={() => void load(true)}
+          onCancelled={() => {
+            resetHomePrefetch()
+            invalidateUserPageCaches(vkUserId)
+            void load(true)
+          }}
           onError={setError}
         />
       )}

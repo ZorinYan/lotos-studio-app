@@ -5,6 +5,7 @@ import { isSessionExpiredError, notifySessionExpired } from './session'
 const API_BASE = resolveApiBase()
 export type ApiFetchOptions = RequestInit & {
   timeoutMs?: number
+  silentSessionExpiry?: boolean
 }
 
 const API_TIMEOUT_MS = 45_000
@@ -62,8 +63,10 @@ export async function apiFetch<T>(path: string, init?: ApiFetchOptions): Promise
   ensureApiBase()
 
   const timeoutMs = init?.timeoutMs ?? API_TIMEOUT_MS
-  const { timeoutMs: _omitTimeout, ...fetchInit } = init ?? {}
+  const silentSessionExpiry = Boolean(init?.silentSessionExpiry)
+  const { timeoutMs: _omitTimeout, silentSessionExpiry: _omitSilent, ...fetchInit } = init ?? {}
   void _omitTimeout
+  void _omitSilent
 
   const controller = new AbortController()
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
@@ -98,7 +101,7 @@ export async function apiFetch<T>(path: string, init?: ApiFetchOptions): Promise
 
   if (!response.ok) {
     const error = await parseError(response)
-    if (response.status === 401 || isSessionExpiredError(error)) {
+    if (!silentSessionExpiry && (response.status === 401 || isSessionExpiredError(error))) {
       notifySessionExpired(error.message, path)
     }
     throw error

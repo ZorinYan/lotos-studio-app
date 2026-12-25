@@ -3,7 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchSchedule, fetchScheduleFilters } from '../api/schedule'
 import { ApiError } from '../api/client'
 import {
+  prefetchScheduleDay,
+  prefetchScheduleFilters,
+  resetHomePrefetch,
+  waitScheduleDay,
+} from '../api/homePrefetch'
+import {
   getPageCache,
+  invalidatePageCache,
   invalidateUserPageCaches,
   scheduleCacheKey,
   setPageCache,
@@ -71,17 +78,39 @@ export function SchedulePage({
       setLoading(true)
     } else {
       setRefreshing(true)
-      invalidateUserPageCaches(vkUserId)
+      resetHomePrefetch()
+      invalidatePageCache(key)
+      invalidatePageCache('schedule-filters')
     }
     setError(null)
 
+    if (!isRefresh) {
+      const prefetched = await waitScheduleDay(date)
+      const cachedAfterPrefetch = prefetched ?? getPageCache<ScheduleData>(key)
+      if (cachedAfterPrefetch) {
+        if (requestId !== loadSeq.current) return
+        setData(cachedAfterPrefetch)
+        const cachedFilters = getPageCache<ScheduleFilterOptions>('schedule-filters')
+        if (cachedFilters) {
+          setFilterOptions(cachedFilters)
+        }
+        setLoading(false)
+        setError(null)
+        return
+      }
+    }
+
     try {
-      const [schedule, filters] = await Promise.all([
-        fetchSchedule(date, isRefresh),
+      const [scheduleResult, filters] = await Promise.all([
+        isRefresh ? fetchSchedule(date, true) : (await prefetchScheduleDay(date)) ?? fetchSchedule(date),
         isRefresh || !getPageCache('schedule-filters')
-          ? fetchScheduleFilters(isRefresh)
+          ? (isRefresh ? fetchScheduleFilters(true) : prefetchScheduleFilters())
           : Promise.resolve(null),
       ])
+      const schedule = scheduleResult
+      if (!schedule) {
+        throw new Error('Не удалось загрузить расписание')
+      }
       if (requestId !== loadSeq.current) {
         setPageCache(scheduleCacheKey(schedule.date), schedule)
         if (filters) {
@@ -121,11 +150,14 @@ export function SchedulePage({
   }, [load, selectedDate])
 
   useEffect(() => {
-    if (getPageCache('schedule-filters')) return
-    void fetchScheduleFilters()
+    const cachedFilters = getPageCache<ScheduleFilterOptions>('schedule-filters')
+    if (cachedFilters) {
+      setFilterOptions(cachedFilters)
+      return
+    }
+    void prefetchScheduleFilters()
       .then((filters) => {
-        setFilterOptions(filters)
-        setPageCache('schedule-filters', filters)
+        if (filters) setFilterOptions(filters)
       })
       .catch(() => setFilterOptions(null))
   }, [])
@@ -340,7 +372,11 @@ export function SchedulePage({
           studioName={studioName}
           authenticated={authenticated}
           onClose={() => setSelectedClass(null)}
-          onBooked={() => void load(selectedDate, true)}
+          onBooked={() => {
+            resetHomePrefetch()
+            invalidateUserPageCaches(vkUserId)
+            void load(selectedDate, true)
+          }}
           onAuthenticated={onAuthenticated}
           onError={setError}
         />

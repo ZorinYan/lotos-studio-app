@@ -210,6 +210,7 @@ export function AuthPage({
   }
 
   const isStaffFlow = accountType === 'staff'
+  const formLocked = submitting || sessionChecking
   const greeting = vkUser.first_name
     ? `${vkUser.first_name}, добро пожаловать`
     : 'Добро пожаловать'
@@ -264,13 +265,17 @@ export function AuthPage({
               inputMode="tel"
               placeholder="8 999 123 45 67"
               value={phoneInput}
-              onChange={(event) => setPhoneInput(event.target.value)}
-              disabled={submitting}
+              onChange={(event) => {
+                if (formLocked) return
+                setPhoneInput(event.target.value)
+              }}
+              disabled={formLocked}
+              readOnly={sessionChecking}
             />
           </FormItem>
           <PrivacyConsent
             checked={privacyAccepted}
-            disabled={submitting}
+            disabled={formLocked}
             onChange={setPrivacyAccepted}
             onOpenDoc={setLegalDoc}
           />
@@ -285,7 +290,7 @@ export function AuthPage({
             <button
               type="button"
               className="lotos-btn lotos-btn--secondary lotos-btn--stretched auth-page__schedule-btn"
-              disabled={submitting}
+              disabled={formLocked}
               onClick={onOpenSchedule}
             >
               Смотреть расписание и записаться

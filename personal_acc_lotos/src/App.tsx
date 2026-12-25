@@ -5,6 +5,7 @@ import './styles/lotos-theme.css'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { clearBootCache, fetchBoot, fetchPublicConfig, logout, type AuthSessionPayload, type AuthStatus, type PublicConfig, type UserPrefs, type UserRole } from './api/auth'
 import { clearPageCache } from './api/pageCache'
+import { prefetchClientHome, prefetchSettings, prefetchStaffHome, readSettingsCache, resetHomePrefetch, warmupClientTabs } from './api/homePrefetch'
 import { fetchSettings } from './api/settings'
 import { ApiError } from './api/client'
 import { registerSessionExpiredHandler } from './api/session'
@@ -72,7 +73,8 @@ function AppContent() {
 
   const loadUserSettings = useCallback(async (userId: number) => {
     try {
-      const settings = await fetchSettings(userId)
+      const cached = readSettingsCache(userId)
+      const settings = cached?.settings ?? (await prefetchSettings(userId))?.settings ?? await fetchSettings(userId)
       setFavoriteTrainerId(settings.favoriteTrainer?.id ?? null)
       setColorScheme(settings.colorScheme)
       return settings
@@ -108,6 +110,11 @@ function AppContent() {
     applySession(boot.auth)
     setColorScheme(boot.prefs.colorScheme)
     if (boot.auth.authenticated) {
+      if (boot.auth.role === 'staff') {
+        void prefetchStaffHome(userId)
+      } else {
+        warmupClientTabs(userId)
+      }
       setScreen('home')
       if (boot.auth.role !== 'staff' && !boot.prefs.welcomeBannerSeen) {
         setWelcomeOpen(true)
@@ -119,6 +126,18 @@ function AppContent() {
       setScreen('auth')
     }
   }, [applySession, loadUserSettings, setColorScheme])
+
+  useEffect(() => {
+    if (!ready || !vkUser) return
+    void fetchBoot(vkUser.id)
+      .then((boot) => {
+        if (boot.auth.authenticated && boot.auth.role === 'staff') {
+          void prefetchStaffHome(vkUser.id)
+        }
+      })
+      .catch(() => undefined)
+    void prefetchClientHome(vkUser.id)
+  }, [ready, vkUser])
 
   useEffect(() => {
     if (!ready || !vkUser || !privacyAccepted) return
@@ -175,6 +194,11 @@ function AppContent() {
       setStaffId(session.staffId ?? null)
       setGuestSchedule(false)
       setBootError(null)
+      if (role === 'staff') {
+        void prefetchStaffHome(vkUser.id)
+      } else {
+        warmupClientTabs(vkUser.id)
+      }
       setScreen('home')
       if (role === 'client') {
         void (async () => {
@@ -198,7 +222,10 @@ function AppContent() {
         return
       }
       setColorScheme(boot.prefs.colorScheme)
-      if (boot.auth.role !== 'staff') {
+      if (boot.auth.role === 'staff') {
+        void prefetchStaffHome(vkUser.id)
+      } else {
+        warmupClientTabs(vkUser.id)
         await loadUserSettings(vkUser.id)
         applyUserPrefs(boot.prefs, { showWelcome: true })
       }
@@ -238,6 +265,7 @@ function AppContent() {
   const handleLogout = useCallback(() => {
     if (!vkUser) return
     clearBootCache(vkUser.id)
+    resetHomePrefetch()
     clearPageCache()
     setPhoneDisplay(null)
     setClientName(null)
@@ -263,6 +291,7 @@ function AppContent() {
       } catch {
         // локально сбрасываем сессию даже если API недоступен
       }
+      resetHomePrefetch()
       clearPageCache()
       setPhoneDisplay(null)
       setClientName(null)

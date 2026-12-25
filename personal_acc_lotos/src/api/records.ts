@@ -5,12 +5,15 @@ export function fetchRecords(
   vkUserId: number,
   filter: RecordFilter = 'all',
   refresh = false,
+  options?: { silentSessionExpiry?: boolean },
 ) {
   const query = new URLSearchParams({
     vk_user_id: String(vkUserId),
     filter,
   })
-  return apiFetch<RecordsData>(withRefresh(`/api/records?${query}`, refresh))
+  return apiFetch<RecordsData>(withRefresh(`/api/records?${query}`, refresh), {
+    silentSessionExpiry: options?.silentSessionExpiry,
+  })
 }
 
 export function cancelRecord(vkUserId: number, recordId: number) {

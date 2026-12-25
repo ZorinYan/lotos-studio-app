@@ -1,6 +1,6 @@
 /**
- * Клиентский кэш вкладок: первый заход → сеть, переключение → мгновенно из памяти.
- * Принудительное обновление — pull-to-refresh (refresh=1 на API).
+ * Клиентский кэш вкладок: первая загрузка → сеть, дальше только память.
+ * Обновление — перезапуск приложения или pull-to-refresh (refresh=1 на API).
  */
 
 type CacheEntry<T> = {
@@ -37,6 +37,10 @@ export function invalidateUserPageCaches(vkUserId: number): void {
   invalidatePageCachePrefix(`home:${vkUserId}`)
   invalidatePageCachePrefix(`cabinet:${vkUserId}`)
   invalidatePageCachePrefix(`records:${vkUserId}`)
+  invalidatePageCachePrefix(`abonements:${vkUserId}`)
+  invalidatePageCachePrefix(`settings:${vkUserId}`)
+  invalidatePageCachePrefix(`staff-home:${vkUserId}`)
+  invalidatePageCachePrefix(`staff-settings:${vkUserId}`)
   invalidatePageCachePrefix('schedule:')
   invalidatePageCache('schedule-filters')
 }
@@ -51,6 +55,18 @@ export function homeCacheKey(vkUserId: number): string {
 
 export function cabinetCacheKey(vkUserId: number): string {
   return `cabinet:${vkUserId}`
+}
+
+export function abonementsCacheKey(vkUserId: number): string {
+  return `abonements:${vkUserId}`
+}
+
+export function settingsCacheKey(vkUserId: number): string {
+  return `settings:${vkUserId}`
+}
+
+export function staffSettingsCacheKey(vkUserId: number): string {
+  return `staff-settings:${vkUserId}`
 }
 
 export function recordsCacheKey(vkUserId: number, filter: string): string {

@@ -1,10 +1,15 @@
 import { Snackbar, Switch } from '@vkontakte/vkui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { fetchAbonements } from '../api/abonement'
 import { clearBootCache } from '../api/auth'
-import { fetchSettings, updateSettings } from '../api/settings'
-import { fetchScheduleFilters } from '../api/schedule'
+import { updateSettings } from '../api/settings'
 import { ApiError } from '../api/client'
+import {
+  prefetchSettings,
+  readSettingsCache,
+  waitSettings,
+  type SettingsPageCache,
+} from '../api/homePrefetch'
+import { setPageCache, settingsCacheKey } from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { ConfirmModal } from '../components/ui/ConfirmModal'
 import { FaqSection } from '../components/ui/FaqSection'
@@ -31,37 +36,56 @@ export function SettingsPage({
   onLogout,
 }: SettingsPageProps) {
   const { isDark, setColorScheme } = useLotosTheme()
-  const [loading, setLoading] = useState(true)
+  const cachedSettings = readSettingsCache(vkUserId)
+  const [loading, setLoading] = useState(!cachedSettings)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [favoriteTrainerId, setFavoriteTrainerId] = useState<number | null>(null)
-  const [trainers, setTrainers] = useState<{ id: number; name: string }[]>([])
+  const [favoriteTrainerId, setFavoriteTrainerId] = useState<number | null>(
+    cachedSettings?.favoriteTrainerId ?? null,
+  )
+  const [trainers, setTrainers] = useState<{ id: number; name: string }[]>(
+    cachedSettings?.trainers ?? [],
+  )
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
-  const [abonementTitle, setAbonementTitle] = useState<string | null>(null)
-  const [abonementRemaining, setAbonementRemaining] = useState<number | null>(null)
+  const [abonementTitle, setAbonementTitle] = useState<string | null>(
+    cachedSettings?.abonementTitle ?? null,
+  )
+  const [abonementRemaining, setAbonementRemaining] = useState<number | null>(
+    cachedSettings?.abonementRemaining ?? null,
+  )
+
+  const applySettingsCache = useCallback((payload: SettingsPageCache) => {
+    setFavoriteTrainerId(payload.favoriteTrainerId)
+    setTrainers(payload.trainers)
+    setAbonementTitle(payload.abonementTitle)
+    setAbonementRemaining(payload.abonementRemaining)
+  }, [])
 
   const load = useCallback(async () => {
+    const cached = readSettingsCache(vkUserId)
+    if (cached) {
+      applySettingsCache(cached)
+      setLoading(false)
+      setError(null)
+      return
+    }
+
     setLoading(true)
     setError(null)
     try {
-      const [settings, filters, abonements] = await Promise.all([
-        fetchSettings(vkUserId),
-        fetchScheduleFilters(),
-        fetchAbonements(vkUserId).catch(() => null),
-      ])
-      setFavoriteTrainerId(settings.favoriteTrainer?.id ?? null)
-      setTrainers(filters.trainers)
-      if (abonements?.primary) {
-        setAbonementTitle(abonements.primary.title)
-        setAbonementRemaining(abonements.primary.balanceRemaining ?? null)
+      const prefetched = await waitSettings(vkUserId)
+      const payload = prefetched ?? (await prefetchSettings(vkUserId))
+      if (!payload) {
+        throw new Error('Не удалось загрузить настройки')
       }
+      applySettingsCache(payload)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось загрузить настройки')
     } finally {
       setLoading(false)
     }
-  }, [vkUserId])
+  }, [applySettingsCache, vkUserId])
 
   useEffect(() => {
     void load()
@@ -79,6 +103,13 @@ export function SettingsPage({
         if (saved.colorScheme !== scheme) {
           throw new ApiError('save_failed', 'Тема не сохранилась на сервере')
         }
+        const cached = readSettingsCache(vkUserId)
+        if (cached) {
+          setPageCache(settingsCacheKey(vkUserId), {
+            ...cached,
+            settings: saved,
+          })
+        }
       })
       .catch((err) => {
         setColorScheme(previousScheme)
@@ -92,7 +123,16 @@ export function SettingsPage({
     try {
       if (trainerId === null) {
         const settings = await updateSettings(vkUserId, { clearFavorite: true })
-        setFavoriteTrainerId(settings.favoriteTrainer?.id ?? null)
+        const nextFavorite = settings.favoriteTrainer?.id ?? null
+        setFavoriteTrainerId(nextFavorite)
+        const cached = readSettingsCache(vkUserId)
+        if (cached) {
+          setPageCache(settingsCacheKey(vkUserId), {
+            ...cached,
+            favoriteTrainerId: nextFavorite,
+            settings,
+          })
+        }
         return
       }
 
@@ -103,7 +143,16 @@ export function SettingsPage({
         favoriteStaffId: trainer.id,
         favoriteStaffName: trainer.name,
       })
-      setFavoriteTrainerId(settings.favoriteTrainer?.id ?? null)
+      const nextFavorite = settings.favoriteTrainer?.id ?? null
+      setFavoriteTrainerId(nextFavorite)
+      const cached = readSettingsCache(vkUserId)
+      if (cached) {
+        setPageCache(settingsCacheKey(vkUserId), {
+          ...cached,
+          favoriteTrainerId: nextFavorite,
+          settings,
+        })
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось сохранить тренера')
     } finally {

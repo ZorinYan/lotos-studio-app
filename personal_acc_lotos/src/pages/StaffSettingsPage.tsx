@@ -1,8 +1,9 @@
 import { Snackbar, Switch } from '@vkontakte/vkui'
 import { useCallback, useEffect, useState } from 'react'
-import { fetchStaffSettings, updateStaffSettings } from '../api/staff'
+import { fetchStaffSettings, updateStaffSettings, type StaffSettings } from '../api/staff'
 import { clearBootCache } from '../api/auth'
 import { ApiError } from '../api/client'
+import { getPageCache, setPageCache, staffSettingsCacheKey } from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { RevealStack } from '../components/ui/RevealStack'
 import { SettingsPageSkeleton } from '../components/ui/skeletons/PageSkeletons'
@@ -16,15 +17,24 @@ type StaffSettingsPageProps = {
 
 export function StaffSettingsPage({ vkUserId }: StaffSettingsPageProps) {
   const { isDark, setColorScheme } = useLotosTheme()
-  const [loading, setLoading] = useState(true)
+  const cachedSettings = getPageCache<StaffSettings>(staffSettingsCacheKey(vkUserId))
+  const [loading, setLoading] = useState(!cachedSettings)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    const cached = getPageCache<StaffSettings>(staffSettingsCacheKey(vkUserId))
+    if (cached) {
+      setColorScheme(cached.colorScheme)
+      setLoading(false)
+      setError(null)
+      return
+    }
     setLoading(true)
     setError(null)
     try {
       const settings = await fetchStaffSettings(vkUserId)
+      setPageCache(staffSettingsCacheKey(vkUserId), settings)
       setColorScheme(settings.colorScheme as 'light' | 'dark')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось загрузить настройки')
@@ -47,6 +57,12 @@ export function StaffSettingsPage({ vkUserId }: StaffSettingsPageProps) {
 
     setSaving(true)
     void updateStaffSettings(vkUserId, { colorScheme: scheme })
+      .then(() => {
+        const cached = getPageCache<StaffSettings>(staffSettingsCacheKey(vkUserId))
+        if (cached) {
+          setPageCache(staffSettingsCacheKey(vkUserId), { ...cached, colorScheme: scheme })
+        }
+      })
       .catch((err) => {
         setColorScheme(previousScheme)
         setError(err instanceof ApiError ? err.message : 'Не удалось сохранить тему')

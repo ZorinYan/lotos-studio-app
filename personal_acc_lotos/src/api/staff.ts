@@ -57,8 +57,13 @@ export function setStaffPassword(
   })
 }
 
-export function fetchStaffHome(vkUserId: number) {
-  return apiFetch<StaffHomeData>(`/api/staff/home?vk_user_id=${vkUserId}`)
+export function fetchStaffHome(
+  vkUserId: number,
+  options?: { silentSessionExpiry?: boolean },
+) {
+  return apiFetch<StaffHomeData>(`/api/staff/home?vk_user_id=${vkUserId}`, {
+    silentSessionExpiry: options?.silentSessionExpiry,
+  })
 }
 
 export type StaffSettings = {

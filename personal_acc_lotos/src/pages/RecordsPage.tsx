@@ -3,7 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchRecords } from '../api/records'
 import { ApiError } from '../api/client'
 import {
+  prefetchRecords,
+  resetHomePrefetch,
+  waitRecords,
+} from '../api/homePrefetch'
+import {
   getPageCache,
+  invalidatePageCache,
   invalidateUserPageCaches,
   recordsCacheKey,
   setPageCache,
@@ -55,12 +61,30 @@ export function RecordsPage({ vkUserId, studioName, onBack, onOpenSchedule }: Re
       setLoading(true)
     } else {
       setRefreshing(true)
-      invalidateUserPageCaches(vkUserId)
+      resetHomePrefetch()
+      invalidatePageCache(key)
     }
     setError(null)
 
+    if (!isRefresh) {
+      const prefetched = await waitRecords(vkUserId, nextFilter)
+      const cachedAfterPrefetch = prefetched ?? getPageCache<RecordsData>(key)
+      if (cachedAfterPrefetch) {
+        if (requestId !== loadSeq.current) return
+        setData(cachedAfterPrefetch)
+        setLoading(false)
+        setError(null)
+        return
+      }
+    }
+
     try {
-      const records = await fetchRecords(vkUserId, nextFilter, isRefresh)
+      const records = isRefresh
+        ? await fetchRecords(vkUserId, nextFilter, true)
+        : (await prefetchRecords(vkUserId, nextFilter)) ?? await fetchRecords(vkUserId, nextFilter)
+      if (!records) {
+        throw new Error('Не удалось загрузить записи')
+      }
       if (requestId !== loadSeq.current) {
         setPageCache(key, records)
         return
@@ -178,7 +202,11 @@ export function RecordsPage({ vkUserId, studioName, onBack, onOpenSchedule }: Re
           vkUserId={vkUserId}
           studioName={studioName}
           onClose={() => setSelectedRecord(null)}
-          onCancelled={() => void load(filter, true)}
+          onCancelled={() => {
+            resetHomePrefetch()
+            invalidateUserPageCaches(vkUserId)
+            void load(filter, true)
+          }}
           onError={setError}
         />
       )}
