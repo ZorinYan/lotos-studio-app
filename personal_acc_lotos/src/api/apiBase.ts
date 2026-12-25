@@ -1,4 +1,4 @@
-const PROD_API_BASE = 'https://lotos-studio-app.onrender.com'
+const PROD_API_BASE = 'https://lotos-studio-api-fra.onrender.com'
 const DEAD_API_HOSTS = ['lotos-studio-mgn.ru']
 
 /** Базовый URL API: в проде не ходим на снятый VDS-домен. */

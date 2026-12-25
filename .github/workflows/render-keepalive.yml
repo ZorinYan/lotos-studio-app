@@ -19,4 +19,4 @@ jobs:
       - name: Ping API health
         run: |
           curl -fsS --retry 2 --retry-delay 5 --max-time 45 \
-            "https://lotos-studio-app.onrender.com/health"
+            "https://lotos-studio-api-fra.onrender.com/health"
