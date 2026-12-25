@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   buildStudioContactMessage,
   STUDIO_CONTACT_TOPICS,
@@ -63,7 +64,7 @@ export function StudioContactSheet({
     }
   }
 
-  return (
+  return createPortal(
     <div className="studio-contact-sheet lotos-modal" role="dialog" aria-modal="true" aria-labelledby="studio-contact-sheet-title">
       <button
         type="button"
@@ -120,6 +121,7 @@ export function StudioContactSheet({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

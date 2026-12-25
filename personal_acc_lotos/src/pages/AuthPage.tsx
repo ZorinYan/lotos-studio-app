@@ -2,7 +2,7 @@ import { FormItem, Input, Snackbar } from '@vkontakte/vkui'
 import { useEffect, useState } from 'react'
 import {
   fetchBoot,
-  resetPassword,
+  fetchPublicConfig,
   setPassword,
   submitPhone,
   verifyPassword,
@@ -19,9 +19,13 @@ import type { LegalDocId } from '../content/legal'
 import { PrivacyConsent } from '../components/ui/PrivacyConsent'
 import { LegalDocumentPage } from './LegalDocumentPage'
 import { hasPrivacyConsent, rememberPrivacyConsent } from '../utils/privacyConsent'
+import { buildVkGroupMessagesUrl, copyVkText, openVkUrl } from '../vkBridge'
 import './AuthPage.css'
 
-type FlowStep = 'phone' | AuthStep
+type FlowStep = 'phone' | 'forgotPassword' | AuthStep
+
+const PASSWORD_RESET_MESSAGE =
+  'Здравствуйте! Прошу сбросить пароль от личного кабинета «Мой Lotos».'
 
 type AuthPageProps = {
   vkUser: VkUser
@@ -103,15 +107,30 @@ export function AuthPage({
     }
   }
 
-  async function handleForgotPassword() {
+  async function resolveStudioGroupId(): Promise<number | null> {
+    if (config?.vkGroupId) return config.vkGroupId
+    try {
+      const publicConfig = await fetchPublicConfig()
+      setConfig(publicConfig)
+      return publicConfig.vkGroupId ?? null
+    } catch {
+      return null
+    }
+  }
+
+  async function handleOpenStudioMessages() {
     setSubmitting(true)
     setError(null)
     try {
-      const result = await resetPassword(vkUser.id, verifiedPhone)
-      resetPasswordFields()
-      setStep(result.step === 'setPassword' ? 'setPassword' : result.step)
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Не удалось начать сброс пароля')
+      const groupId = await resolveStudioGroupId()
+      if (!groupId) {
+        setError('Напишите в сообщения сообщества студии во ВКонтакте и попросите сбросить пароль.')
+        return
+      }
+      await copyVkText(PASSWORD_RESET_MESSAGE)
+      await openVkUrl(buildVkGroupMessagesUrl(groupId))
+    } catch {
+      setError('Не удалось открыть сообщения студии. Напишите в группу сами и попросите сбросить пароль.')
     } finally {
       setSubmitting(false)
     }
@@ -157,7 +176,8 @@ export function AuthPage({
       await onAuthenticated(sessionFromVerify(result))
     } catch (err) {
       if (err instanceof ApiError && err.code === 'password_not_set') {
-        void handleForgotPassword()
+        resetPasswordFields()
+        setStep('setPassword')
         return
       }
       setError(err instanceof ApiError ? err.message : 'Не удалось проверить пароль')
@@ -362,12 +382,48 @@ export function AuthPage({
                 resetPasswordFields()
                 return
               }
-              void handleForgotPassword()
+              setError(null)
+              setStep('forgotPassword')
             }}
           >
             {isStaffFlow ? 'Другой номер' : 'Забыли пароль?'}
           </button>
         </form>
+      )}
+
+      {step === 'forgotPassword' && (
+        <section className="auth-page__card lotos-card lotos-reveal">
+          <p className="auth-page__step">Сброс пароля</p>
+          <h2 className="auth-page__section-title">Напишите в студию</h2>
+          <p className="auth-page__hint">
+            Чтобы сбросить пароль, напишите в личные сообщения группы студии во ВКонтакте
+            и попросите сбросить пароль. После этого можно будет задать новый.
+          </p>
+          {error && (
+            <p className="auth-page__hint auth-page__hint--error" role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            className="lotos-btn lotos-btn--primary lotos-btn--stretched"
+            disabled={submitting}
+            onClick={() => void handleOpenStudioMessages()}
+          >
+            {submitting ? 'Открываем…' : 'Написать в сообщения'}
+          </button>
+          <button
+            type="button"
+            className="lotos-btn lotos-btn--secondary lotos-btn--stretched auth-page__schedule-btn"
+            disabled={submitting}
+            onClick={() => {
+              setError(null)
+              setStep('password')
+            }}
+          >
+            Назад
+          </button>
+        </section>
       )}
 
       {step === 'setPassword' && (
@@ -428,7 +484,7 @@ export function AuthPage({
         </form>
       )}
 
-      {error && step !== 'phone' && (
+      {error && step !== 'phone' && step !== 'forgotPassword' && (
         <Snackbar onClose={() => setError(null)} duration={5000}>
           {error}
         </Snackbar>

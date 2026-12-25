@@ -1,11 +1,14 @@
 # Пинг Render API, чтобы free-инстанс не засыпал (~15 мин без запросов).
 # Дополнительно: встроенный keep-alive в API (keepalive.py).
+# Раз в сутки: /health?db=true — лёгкий запрос к Supabase, чтобы free-проект не ставили на паузу.
 name: Render keep-alive
 
 on:
   schedule:
     # UTC. Каждые 10 минут; минуты 3/13/… — не в пик :00/:30, GitHub реже пропускает.
     - cron: '3,13,23,33,43,53 * * * *'
+    # UTC. Раз в сутки будим базу Supabase.
+    - cron: '17 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +16,7 @@ permissions:
 
 jobs:
   ping:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '3,13,23,33,43,53 * * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -20,3 +24,13 @@ jobs:
         run: |
           curl -fsS --retry 2 --retry-delay 5 --max-time 45 \
             "https://lotos-studio-api-fra.onrender.com/health"
+
+  ping-db:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 4 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping API and database
+        run: |
+          curl -fsS --retry 2 --retry-delay 5 --max-time 45 \
+            "https://lotos-studio-api-fra.onrender.com/health?db=true"

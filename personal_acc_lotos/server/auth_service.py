@@ -329,32 +329,11 @@ def start_password_reset(
     raw_phone: str,
     config: MiniAppConfig,
 ) -> PhoneCheckResult:
-    """Сброс пароля: после проверки номера сразу задаём новый пароль."""
-    phone = normalize_phone(raw_phone)
-    if not phone:
-        raise AuthError("invalid_phone", "Некорректный номер телефона.")
-
-    if is_demo_phone(phone):
-        raise AuthError(
-            "demo_password_fixed",
-            "Для тестового кабинета пароль задан заранее. Используйте его для входа.",
-        )
-
-    profile = _take_phone_step(vk_user_id, phone)
-    if profile is None:
-        profile = _fetch_client_profile(phone, config)
-    if not profile:
-        raise AuthError(
-            "client_not_found",
-            "По этому номеру нет карточки в студии.",
-        )
-
-    client_name = _bind_phone_for_password(vk_user_id, phone, profile)
-    return PhoneCheckResult(
-        step="setPassword",
-        phone=phone,
-        phone_display=format_phone_display(phone),
-        client_name=client_name,
+    """Самостоятельный сброс отключён: пароль сбрасывает студия."""
+    _ = (vk_user_id, raw_phone, config)
+    raise AuthError(
+        "password_reset_via_studio",
+        "Чтобы сбросить пароль, напишите в сообщения сообщества студии во ВКонтакте.",
     )
 
 

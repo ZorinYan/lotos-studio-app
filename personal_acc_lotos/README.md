@@ -34,7 +34,7 @@ npm run dev
 - Фронт: Vercel (`vercel.json`)
 - API: Render (`render.yaml`)
 
-На Free Render API не засыпает за счёт: встроенного keep-alive (`keepalive.py`) и GitHub Actions (`.github/workflows/render-keepalive.yml`).
+На Free Render API не засыпает за счёт: встроенного keep-alive (`keepalive.py`) и GitHub Actions (`.github/workflows/render-keepalive.yml`). Раз в сутки тот же механизм делает `/health?db=true`, чтобы бесплатный Supabase не ставил проект на паузу.
 
 ## Авторизация
 

@@ -287,8 +287,21 @@ def _guard(vk_user_id: int, launch: dict[str, str]) -> None:
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health(db: bool = False) -> dict[str, str]:
+    payload = {"status": "ok"}
+    if not db:
+        return payload
+
+    from utils.postgres import ping_database
+
+    if ping_database():
+        payload["db"] = "ok"
+        return payload
+
+    raise HTTPException(
+        status_code=503,
+        detail={"status": "degraded", "db": "error"},
+    )
 
 
 @app.get("/api/boot")
@@ -385,7 +398,7 @@ def auth_password_reset(
     body: PasswordResetRequest,
     launch: dict[str, str] = Depends(vk_launch_from_header),
 ):
-    """Сброс пароля: после проверки номера можно задать новый."""
+    """Сброс пароля через приложение отключён: пользователь пишет в сообщения студии."""
     _guard(body.vk_user_id, launch)
     try:
         result = start_password_reset(body.vk_user_id, body.phone, _cfg())

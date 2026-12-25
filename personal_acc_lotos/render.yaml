@@ -1,7 +1,7 @@
 # API для мини-приложения (бесплатный Web Service на Render).
 # Фронтенд — на Vercel.
 #
-# Keep-alive (бесплатно): встроенный ping /health + GitHub Actions.
+# Keep-alive (бесплатно): ping /health для Render + раз в сутки /health?db=true для Supabase.
 # RENDER_EXTERNAL_URL Render задаёт сам.
 #
 # Если репозиторий = только папка personal_acc_lotos: rootDir = server

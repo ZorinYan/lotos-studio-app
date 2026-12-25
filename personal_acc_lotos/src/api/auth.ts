@@ -126,14 +126,6 @@ export function submitPhone(vkUserId: number, phone: string) {
   })
 }
 
-export function resetPassword(vkUserId: number, phone: string) {
-  return apiFetch<PhoneCheckResponse>('/api/auth/password/reset', {
-    method: 'POST',
-    timeoutMs: AUTH_TIMEOUT_MS,
-    body: JSON.stringify({ vk_user_id: vkUserId, phone }),
-  })
-}
-
 export function verifyPassword(vkUserId: number, phone: string, password: string) {
   return apiFetch<VerifyResponse>('/api/auth/password/verify', {
     method: 'POST',

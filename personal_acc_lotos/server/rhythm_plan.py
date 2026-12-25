@@ -177,7 +177,7 @@ def build_rhythm_plan(
     )
     if not prefs:
         return {
-            "message": f"Вы обычно ходите по {WEEKDAY_HABIT[top_weekday]}.",
+            "message": f"Вы обычно ходите по {WEEKDAY_HABIT[top_weekday]}",
             "detail": None,
             "slotsCount": 0,
             "nextDateLabel": None,
@@ -213,7 +213,7 @@ def build_rhythm_plan(
         )
 
     return {
-        "message": f"Вы обычно ходите по {WEEKDAY_HABIT[top_weekday]}.",
+        "message": f"Вы обычно ходите по {WEEKDAY_HABIT[top_weekday]}",
         "detail": detail,
         "slotsCount": slots_count,
         "nextDateLabel": next_label,
