@@ -181,6 +181,27 @@ export function tapSuccess(): void {
   bridge.send('VKWebAppTapticNotificationOccurred', { type: 'success' }).catch(() => {})
 }
 
+export const ABONEMENT_BUILDER_APP_ID = 54476261
+export const ABONEMENT_BUILDER_URL = `https://vk.ru/app${ABONEMENT_BUILDER_APP_ID}`
+
+export async function openVkMiniApp(appId: number): Promise<void> {
+  const fallback = appId === ABONEMENT_BUILDER_APP_ID
+    ? ABONEMENT_BUILDER_URL
+    : `https://vk.ru/app${appId}`
+
+  if (import.meta.env.VITE_SKIP_VK_BRIDGE === 'true' || !isVkEnvironment()) {
+    window.open(fallback, '_blank', 'noopener,noreferrer')
+    return
+  }
+
+  try {
+    await sendVkInit()
+    await bridge.send('VKWebAppOpenApp', { app_id: appId })
+  } catch {
+    await openVkUrl(fallback)
+  }
+}
+
 export async function openVkUrl(url: string): Promise<void> {
   if (!url) return
 

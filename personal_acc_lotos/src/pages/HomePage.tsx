@@ -17,6 +17,7 @@ import {
 } from '../api/pageCache'
 import { AppHeader } from '../components/AppHeader'
 import { FirstVisitTips } from '../components/ui/FirstVisitTips'
+import { HomeAbonementBuilderWidget } from '../components/ui/HomeAbonementBuilderWidget'
 import { HomeAbonementWidget } from '../components/ui/HomeAbonementWidget'
 import { HomeForYou } from '../components/ui/HomeForYou'
 import { HomeMoreRecords } from '../components/ui/HomeMoreRecords'
@@ -315,6 +316,8 @@ export function HomePage({
                   </section>
                 )}
               </div>
+
+              <HomeAbonementBuilderWidget />
 
               <HomeAbonementWidget
                 abonement={homeData?.abonement ?? null}

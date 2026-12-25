@@ -513,7 +513,7 @@ function hasBootSplash() {
 }
 
 const INTRO_SEEN_KEY = 'lotos_intro_seen'
-const BOOT_INTRO_FIRST_MS = 3500
+const BOOT_INTRO_FIRST_MS = 5000
 const BOOT_INTRO_REPEAT_MS = 2000
 let bootHideTimer = 0
 

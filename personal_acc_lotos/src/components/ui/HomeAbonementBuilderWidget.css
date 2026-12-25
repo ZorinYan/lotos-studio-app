@@ -1,0 +1,68 @@
+.home-abonement-builder {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 18px 16px;
+  border: none;
+  border-radius: var(--lotos-radius-lg);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--lotos-orchid) 16%, var(--lotos-surface)) 0%,
+      var(--lotos-surface) 58%,
+      color-mix(in srgb, var(--lotos-blush) 70%, var(--lotos-surface)) 100%
+    );
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.home-abonement-builder__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-abonement-builder__eyebrow {
+  margin: 0 0 6px;
+  font-size: var(--lotos-label);
+  font-weight: 600;
+  color: var(--lotos-orchid);
+}
+
+.home-abonement-builder__title {
+  margin: 0 0 6px;
+  font-family: var(--lotos-font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--lotos-text);
+}
+
+.home-abonement-builder__text {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--lotos-text-secondary);
+}
+
+.home-abonement-builder__chevron {
+  flex-shrink: 0;
+  color: var(--lotos-orchid);
+  font-size: 18px;
+}
+
+[data-lotos-theme='dark'] .home-abonement-builder {
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--lotos-orchid) 18%, var(--lotos-surface)) 0%,
+      var(--lotos-surface) 62%,
+      color-mix(in srgb, var(--lotos-plum) 55%, var(--lotos-surface)) 100%
+    );
+}
