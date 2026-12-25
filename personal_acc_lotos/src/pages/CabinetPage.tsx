@@ -30,12 +30,13 @@ import './CabinetPage.css'
 
 type CabinetPageProps = {
   vkUserId: number
+  avatarUrl?: string
   studioName: string
   onBack?: () => void
   onOpenRecords: () => void
 }
 
-export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: CabinetPageProps) {
+export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRecords }: CabinetPageProps) {
   const cacheKey = cabinetCacheKey(vkUserId)
   const cached = getPageCache<CabinetData>(cacheKey)
 
@@ -45,6 +46,8 @@ export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: Cab
   const [error, setError] = useState<string | null>(null)
   const [selectedAbonement, setSelectedAbonement] = useState<CabinetAbonement | null>(null)
   const [selectedRecord, setSelectedRecord] = useState<UserRecord | null>(null)
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null)
+  const showAvatarPhoto = Boolean(avatarUrl) && failedAvatar !== avatarUrl
 
   const load = useCallback(async (isRefresh = false) => {
     if (!isRefresh) {
@@ -143,8 +146,21 @@ export function CabinetPage({ vkUserId, studioName, onBack, onOpenRecords }: Cab
             <div className="cabinet-hero__glow" aria-hidden="true" />
             <LotosMark size={92} bloom={false} className="cabinet-hero__mark" />
             <div className="cabinet-hero__inner">
-              <div className="cabinet-hero__avatar" aria-hidden="true">
-                {(profile.name.trim().charAt(0) || 'Л').toUpperCase()}
+              <div
+                className={`cabinet-hero__avatar${showAvatarPhoto ? ' cabinet-hero__avatar--photo' : ''}`}
+                aria-hidden="true"
+              >
+                {showAvatarPhoto ? (
+                  <img
+                    src={avatarUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    onError={() => setFailedAvatar(avatarUrl ?? null)}
+                  />
+                ) : (
+                  (profile.name.trim().charAt(0) || 'Л').toUpperCase()
+                )}
               </div>
               <div className="cabinet-hero__text">
                 <h2 className="cabinet-hero__name">{profile.name}</h2>

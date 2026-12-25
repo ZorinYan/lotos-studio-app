@@ -9,7 +9,7 @@
       "destination": "/terms.html"
     },
     {
-      "source": "/((?!assets/|favicon\\.svg|privacy\\.html|terms\\.html|lotos-mark\\.png).*)",
+      "source": "/((?!assets/|favicon\\.svg|privacy\\.html|terms\\.html|lotos-mark\\.png|boot-splash\\.css).*)",
       "destination": "/index.html"
     }
   ]

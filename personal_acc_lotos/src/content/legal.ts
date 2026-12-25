@@ -6,7 +6,7 @@ export const LEGAL_OPERATOR = {
   inn: '7455038875',
   ogrn: '1217400001257',
   legalAddress: '455021, Челябинская область, г. Магнитогорск, ул. Калмыкова, д. 14, кв. 13',
-  studioName: 'студия танца и растяжки «Лотос»',
+  studioName: 'студия танцев и растяжки «Лотос»',
   studioAddress: 'г. Магнитогорск, пр-т Ленина, д. 138',
   phone: '+7 (908) 082-02-02',
   communityUrl: 'https://vk.ru/lotos_studio_mgn',

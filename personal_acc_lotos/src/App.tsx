@@ -318,7 +318,7 @@ function AppContent() {
   if (!ready) {
     return (
       <LotosAppShell>
-        {hasBootSplash() ? null : <LotosSplash />}
+        {hasBootSplash() ? null : <LotosSplash intro />}
       </LotosAppShell>
     )
   }
@@ -395,6 +395,7 @@ function AppContent() {
       return (
         <CabinetPage
           vkUserId={user.id}
+          avatarUrl={user.photo}
           studioName={config?.studioName ?? 'Lotos Studio'}
           onOpenRecords={() => setScreen('records')}
         />
@@ -482,12 +483,38 @@ function hasBootSplash() {
   return Boolean(document.getElementById('lotos-boot'))
 }
 
+const INTRO_SEEN_KEY = 'lotos_intro_seen'
+const BOOT_INTRO_FIRST_MS = 2900
+const BOOT_INTRO_REPEAT_MS = 2000
+let bootHideTimer = 0
+
+function introMinDuration() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0
+  try {
+    return localStorage.getItem(INTRO_SEEN_KEY) ? BOOT_INTRO_REPEAT_MS : BOOT_INTRO_FIRST_MS
+  } catch {
+    return BOOT_INTRO_REPEAT_MS
+  }
+}
+
 function dismissBootSplash() {
   const boot = document.getElementById('lotos-boot')
-  if (!boot || boot.classList.contains('lotos-boot--hide')) return
-  boot.classList.add('lotos-boot--hide')
-  window.setTimeout(() => boot.remove(), 720)
-  window.setTimeout(() => document.documentElement.style.removeProperty('--lotos-intro-delay'), 2600)
+  if (!boot || boot.classList.contains('lotos-boot--hide') || bootHideTimer) return
+
+  const startedAt = window.__lotosBootStartedAt ?? 0
+  const wait = Math.max(0, introMinDuration() - (performance.now() - startedAt))
+
+  bootHideTimer = window.setTimeout(() => {
+    try {
+      localStorage.setItem(INTRO_SEEN_KEY, '1')
+    } catch {
+      // localStorage may be unavailable inside some VK webviews
+    }
+    boot.classList.add('lotos-boot--hide')
+    window.setTimeout(() => document.documentElement.classList.remove('lotos-booting'), 260)
+    window.setTimeout(() => boot.remove(), 1000)
+    window.setTimeout(() => document.documentElement.style.removeProperty('--lotos-intro-delay'), 2600)
+  }, wait)
 }
 
 function App() {

@@ -101,6 +101,35 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.cabinet-hero__avatar--photo {
+  width: 60px;
+  height: 60px;
+  padding: 2px;
+  border-width: 2px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  animation: cabinet-avatar-in 0.7s var(--lotos-ease-out) both;
+}
+
+.cabinet-hero__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@keyframes cabinet-avatar-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .cabinet-hero__eyebrow {

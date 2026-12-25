@@ -9,7 +9,10 @@ export type VkUser = {
   id: number
   first_name?: string
   last_name?: string
+  photo?: string
 }
+
+const VK_CAMERA_STUB = /camera_\d+\.png|\/images\/camera/
 
 type VkAppState = {
   ready: boolean
@@ -31,6 +34,12 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
       window.setTimeout(() => reject(new Error('vk_bridge_timeout')), ms)
     }),
   ])
+}
+
+function pickVkPhoto(userInfo: UserInfo): string | undefined {
+  const photo = userInfo.photo_200 || userInfo.photo_max_orig || userInfo.photo_100
+  if (!photo || VK_CAMERA_STUB.test(photo)) return undefined
+  return photo
 }
 
 function isVkIframe(): boolean {
@@ -138,6 +147,7 @@ export function useVkApp(): VkAppState {
               id: userInfo.id,
               first_name: userInfo.first_name,
               last_name: userInfo.last_name,
+              photo: pickVkPhoto(userInfo),
             },
             error: null,
           })

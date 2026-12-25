@@ -1,129 +1,27 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="lotos-booting">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/lotos-mark.png" as="image" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#120d10" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="/boot-splash.css" />
     <title>Мой Lotos</title>
     <style>
       html, body { margin: 0; background: #f6f1f3; }
       html[data-lotos-theme='dark'],
       html[data-lotos-theme='dark'] body { background: #151014; }
-      #lotos-boot {
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        color: #b47986;
-        background: #f6f1f3;
-        font-family: Onest, 'Segoe UI', sans-serif;
-        text-align: center;
-        transition: opacity 0.28s ease;
-      }
-      html[data-lotos-theme='dark'] #lotos-boot { background: #151014; }
-      #lotos-boot.lotos-boot--hide {
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.5s ease 0.18s;
-      }
-      #lotos-boot-plate,
-      #lotos-boot-brand,
-      #lotos-boot-label,
-      #lotos-boot-bar {
-        transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.4s ease;
-      }
-      .lotos-boot--hide #lotos-boot-plate { transform: scale(1.18); opacity: 0; }
-      .lotos-boot--hide #lotos-boot-brand,
-      .lotos-boot--hide #lotos-boot-label,
-      .lotos-boot--hide #lotos-boot-bar { transform: translateY(10px); opacity: 0; }
-      #lotos-boot-plate {
-        display: grid;
-        place-items: center;
-        width: 168px;
-        height: 118px;
-        margin-bottom: 16px;
-        border-radius: 32px;
-        background: rgba(255, 252, 253, 0.72);
-        box-shadow: 0 8px 24px rgba(26, 21, 24, 0.08);
-      }
-      html[data-lotos-theme='dark'] #lotos-boot-plate {
-        background: rgba(42, 32, 36, 0.72);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      }
-      html[data-lotos-theme='dark'] #lotos-boot { color: #e0b0b8; }
-      #lotos-boot-mark {
-        width: 138px;
-        height: 86px;
-        background: linear-gradient(180deg, #d4a8b0 0%, #b47986 58%, #8d5d68 100%);
-        -webkit-mask: url('/lotos-mark.png') center / contain no-repeat;
-        mask: url('/lotos-mark.png') center / contain no-repeat;
-        animation: lotos-boot-bloom 0.9s ease-out both, lotos-boot-breathe 2.8s ease-in-out 0.95s infinite;
-      }
-      html[data-lotos-theme='dark'] #lotos-boot-mark {
-        background: linear-gradient(180deg, #efcdd3 0%, #e0b0b8 58%, #c48994 100%);
-      }
-      #lotos-boot-brand {
-        margin: 0 0 8px;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-      }
-      #lotos-boot-label {
-        margin: 0 0 22px;
-        color: #5c5257;
-        font-size: 15px;
-      }
-      html[data-lotos-theme='dark'] #lotos-boot-label { color: #c4b4ba; }
-      #lotos-boot-bar {
-        width: 92px;
-        height: 3px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: rgba(180, 121, 134, 0.18);
-      }
-      html[data-lotos-theme='dark'] #lotos-boot-bar { background: rgba(224, 176, 184, 0.18); }
-      #lotos-boot-bar span {
-        display: block;
-        width: 42%;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, transparent, #b47986, transparent);
-        animation: lotos-boot-bar 1.15s ease-out infinite;
-      }
-      html[data-lotos-theme='dark'] #lotos-boot-bar span {
-        background: linear-gradient(90deg, transparent, #e0b0b8, transparent);
-      }
-      @keyframes lotos-boot-bloom {
-        from { opacity: 0; transform: scale(0.78) translateY(10px); }
-        62% { opacity: 1; transform: scale(1.04) translateY(0); }
-        to { opacity: 1; transform: scale(1) translateY(0); }
-      }
-      @keyframes lotos-boot-breathe {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.035); opacity: 0.92; }
-      }
-      @keyframes lotos-boot-bar {
-        0% { transform: translateX(-120%); }
-        100% { transform: translateX(280%); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #lotos-boot-mark,
-        #lotos-boot-bar span { animation: none; }
-      }
     </style>
     <script>
-      document.documentElement.style.setProperty('--lotos-intro-delay', '0.34s')
+      window.__lotosBootStartedAt = performance.now()
+      document.documentElement.style.setProperty('--lotos-intro-delay', '0.15s')
       try {
         var lotosTheme = localStorage.getItem('lotos_color_scheme')
         if (lotosTheme === 'dark') {
@@ -152,12 +50,61 @@
   </head>
   <body>
     <div id="lotos-boot" aria-hidden="true">
-      <div id="lotos-boot-plate">
-        <div id="lotos-boot-mark"></div>
+      <span class="li-aurora li-aurora--a"></span>
+      <span class="li-aurora li-aurora--b"></span>
+      <span class="li-aurora li-aurora--c"></span>
+      <span class="li-grain"></span>
+      <div class="li-dust">
+        <span style="--x:8%;--s:3px;--d:9s;--w:0.4s;--dx:20px"></span>
+        <span style="--x:17%;--s:2px;--d:12s;--w:1.6s;--dx:-14px"></span>
+        <span style="--x:26%;--s:4px;--d:10s;--w:0.9s;--dx:26px"></span>
+        <span style="--x:35%;--s:2px;--d:13s;--w:2.4s;--dx:-10px"></span>
+        <span style="--x:44%;--s:3px;--d:11s;--w:0.2s;--dx:16px"></span>
+        <span style="--x:53%;--s:5px;--d:14s;--w:1.2s;--dx:-24px"></span>
+        <span style="--x:61%;--s:2px;--d:9.5s;--w:2.9s;--dx:12px"></span>
+        <span style="--x:70%;--s:3px;--d:12.5s;--w:0.6s;--dx:-18px"></span>
+        <span style="--x:78%;--s:4px;--d:10.5s;--w:1.9s;--dx:22px"></span>
+        <span style="--x:86%;--s:2px;--d:13.5s;--w:0.1s;--dx:-12px"></span>
+        <span style="--x:93%;--s:3px;--d:11.5s;--w:2.2s;--dx:10px"></span>
+        <span style="--x:22%;--s:2px;--d:15s;--w:3.4s;--dx:30px"></span>
+        <span style="--x:66%;--s:2px;--d:16s;--w:3.8s;--dx:-28px"></span>
+        <span style="--x:48%;--s:3px;--d:12s;--w:4.4s;--dx:8px"></span>
       </div>
-      <p id="lotos-boot-brand">Мой Lotos</p>
-      <p id="lotos-boot-label">Открываем кабинет</p>
-      <div id="lotos-boot-bar"><span></span></div>
+      <div class="li-stage">
+        <span class="li-rays"></span>
+        <span class="li-glow"></span>
+        <span class="li-ripple" style="--w:1.05s"></span>
+        <span class="li-ripple" style="--w:2.25s"></span>
+        <span class="li-ripple" style="--w:3.45s"></span>
+        <span class="li-burst"></span>
+        <span class="li-burst li-burst--late"></span>
+        <div class="li-reflect"><i></i></div>
+        <div class="li-logo">
+          <div class="li-spin">
+            <div class="li-float">
+              <span class="li-layer" style="--i:10"></span>
+              <span class="li-layer" style="--i:9"></span>
+              <span class="li-layer" style="--i:8"></span>
+              <span class="li-layer" style="--i:7"></span>
+              <span class="li-layer" style="--i:6"></span>
+              <span class="li-layer" style="--i:5"></span>
+              <span class="li-layer" style="--i:4"></span>
+              <span class="li-layer" style="--i:3"></span>
+              <span class="li-layer" style="--i:2"></span>
+              <span class="li-layer" style="--i:1"></span>
+              <span class="li-face"></span>
+              <span class="li-shine"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="li-copy">
+        <p class="li-word">
+          <span style="--i:0">L</span><span style="--i:1">O</span><span style="--i:2">T</span><span style="--i:3">O</span><span style="--i:4">S</span>
+        </p>
+        <p class="li-label">Открываем кабинет</p>
+        <div class="li-bar"><span></span></div>
+      </div>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

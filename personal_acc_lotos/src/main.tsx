@@ -10,6 +10,7 @@ import './styles/modal-overlay.css'
 const legalDoc = legalDocFromPath(window.location.pathname)
 if (legalDoc) {
   document.getElementById('lotos-boot')?.remove()
+  document.documentElement.classList.remove('lotos-booting')
 }
 
 createRoot(document.getElementById('root')!).render(
