@@ -205,6 +205,7 @@ def get_boot_state(vk_user_id: int) -> tuple[AuthStatus, dict]:
         prefs = {
             "colorScheme": normalize_color_scheme(row.get("color_scheme")),
             "welcomeBannerSeen": True,
+            "privacyConsentAccepted": _privacy_consent_accepted(vk_user_id),
         }
         return get_auth_status(vk_user_id), prefs
 
@@ -215,8 +216,15 @@ def get_boot_state(vk_user_id: int) -> tuple[AuthStatus, dict]:
     prefs = {
         "colorScheme": scheme,
         "welcomeBannerSeen": bool(row.get("welcome_banner_seen")),
+        "privacyConsentAccepted": _privacy_consent_accepted(vk_user_id),
     }
     return get_auth_status(vk_user_id), prefs
+
+
+def _privacy_consent_accepted(vk_user_id: int) -> bool:
+    from privacy_consent import has_current_privacy_consent
+
+    return has_current_privacy_consent(vk_user_id)
 
 
 def _begin_staff_phone_login(

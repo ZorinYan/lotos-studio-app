@@ -12,4 +12,5 @@ interface ImportMeta {
 
 interface Window {
   __lotosBootStartedAt?: number
+  __lotosBootLabel?: string
 }

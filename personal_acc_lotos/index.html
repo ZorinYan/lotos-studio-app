@@ -102,7 +102,29 @@
         <p class="li-word">
           <span style="--i:0">L</span><span style="--i:1">O</span><span style="--i:2">T</span><span style="--i:3">O</span><span style="--i:4">S</span>
         </p>
-        <p class="li-label">Открываем кабинет</p>
+        <p class="li-label" id="lotos-boot-label">Открываем кабинет</p>
+        <script>
+          (function () {
+            var phrases = [
+              'Сверяем занятия',
+              'Подключаем интеграции',
+              'Собираем расписание',
+              'Ищем ваш абонемент',
+              'Проверяем записи',
+              'Раскладываем коврики',
+              'Настраиваем свет в зале',
+              'Сверяем часы студии',
+              'Ловим ритм',
+              'Готовим кабинет',
+              'Разогреваем приложение',
+              'Сверяем свободные места',
+            ]
+            var label = phrases[Math.floor(Math.random() * phrases.length)]
+            window.__lotosBootLabel = label
+            var el = document.getElementById('lotos-boot-label')
+            if (el) el.textContent = label
+          })()
+        </script>
         <div class="li-bar"><span></span></div>
       </div>
     </div>

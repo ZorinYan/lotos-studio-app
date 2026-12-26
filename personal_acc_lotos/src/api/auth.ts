@@ -59,6 +59,7 @@ export type AuthSessionPayload = {
 export type UserPrefs = {
   colorScheme: 'light' | 'dark'
   welcomeBannerSeen: boolean
+  privacyConsentAccepted: boolean
 }
 
 export type BootResponse = {
@@ -71,6 +72,7 @@ function normalizePrefs(prefs?: Partial<UserPrefs> | null): UserPrefs {
   return {
     colorScheme: prefs?.colorScheme === 'dark' ? 'dark' : 'light',
     welcomeBannerSeen: Boolean(prefs?.welcomeBannerSeen),
+    privacyConsentAccepted: Boolean(prefs?.privacyConsentAccepted),
   }
 }
 
@@ -148,6 +150,16 @@ export function setPassword(
       phone,
       password,
       password_confirm: passwordConfirm,
+    }),
+  })
+}
+
+export function savePrivacyConsent(vkUserId: number) {
+  return apiFetch<{ success: boolean }>('/api/privacy/consent', {
+    method: 'POST',
+    body: JSON.stringify({
+      vk_user_id: vkUserId,
+      ...privacyConsentPayload(),
     }),
   })
 }

@@ -15,6 +15,7 @@ const SESSION_EXEMPT_PREFIXES = [
   '/api/staff/settings',
   '/api/config/public',
   '/api/boot',
+  '/api/privacy/consent',
   '/api/schedule/guest-check',
 ]
 

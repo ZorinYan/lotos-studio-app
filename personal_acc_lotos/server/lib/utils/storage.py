@@ -81,6 +81,13 @@ def _row_to_entry(row: dict | None) -> dict:
     entry["color_scheme"] = scheme if scheme in ("light", "dark") else "light"
     if "welcome_banner_seen" in row and row.get("welcome_banner_seen") is not None:
         entry["welcome_banner_seen"] = bool(row["welcome_banner_seen"])
+    if row.get("privacy_consent_at"):
+        consent_at = row["privacy_consent_at"]
+        entry["privacy_consent_at"] = (
+            consent_at.isoformat() if hasattr(consent_at, "isoformat") else str(consent_at)
+        )
+    if row.get("privacy_consent_version"):
+        entry["privacy_consent_version"] = str(row["privacy_consent_version"])
     if row.get("linked_at"):
         linked = row["linked_at"]
         entry["linked_at"] = linked.isoformat() if hasattr(linked, "isoformat") else str(linked)

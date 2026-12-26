@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { pickBootPhrase } from '../../content/bootPhrases'
 import { LotosLogo3D } from './LotosLogo3D'
 
 type LotosSplashProps = {
@@ -25,7 +26,7 @@ const DUST = [
   ['48%', '3px', '12s', '4.4s', '8px'],
 ]
 
-export function LotosSplash({ label = 'Открываем кабинет', intro = false }: LotosSplashProps) {
+export function LotosSplash({ label = pickBootPhrase(), intro = false }: LotosSplashProps) {
   return (
     <div
       className={`lotos-splash${intro ? '' : ' lotos-splash--connect'}`}

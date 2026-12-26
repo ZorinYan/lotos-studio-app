@@ -40,6 +40,11 @@ from schedule_filters_api import load_schedule_filters
 from settings_api import load_settings, update_settings
 from vk_group_content import load_studio_feed
 from miniapp_config import MiniAppConfig, load_config
+from privacy_consent import (
+    PRIVACY_CONSENT_VERSION,
+    has_current_privacy_consent,
+    save_privacy_consent,
+)
 from _lib_path import ensure_lib_path
 from keepalive import KeepAliveService, start_from_env
 from runtime_reset import reset_runtime_state
@@ -130,9 +135,6 @@ class VkUserRequest(BaseModel):
     vk_user_id: int = Field(gt=0)
 
 
-PRIVACY_CONSENT_VERSION = "2026-12-23"
-
-
 class PrivacyConsentMixin(BaseModel):
     privacy_consent: bool = False
     privacy_consent_version: str | None = None
@@ -170,25 +172,19 @@ class GuestCheckRequest(PrivacyConsentMixin):
 
 
 def _remember_privacy_consent(vk_user_id: int) -> None:
-    from datetime import datetime, timezone
-
-    from utils import storage
-
-    entry = storage.get_user_entry(vk_user_id)
-    if not entry.get("phone"):
-        return
     try:
-        storage.update_user_entry(
-            vk_user_id,
-            privacy_consent_at=datetime.now(timezone.utc).isoformat(),
-            privacy_consent_version=PRIVACY_CONSENT_VERSION,
-        )
+        save_privacy_consent(vk_user_id)
     except Exception:
         logger.exception("Не удалось сохранить согласие с политикой для %s", vk_user_id)
 
 
-def _require_privacy_consent(body: PrivacyConsentMixin) -> None:
+def _require_privacy_consent(
+    body: PrivacyConsentMixin,
+    vk_user_id: int | None = None,
+) -> None:
     if body.privacy_consent and body.privacy_consent_version == PRIVACY_CONSENT_VERSION:
+        return
+    if vk_user_id and has_current_privacy_consent(vk_user_id):
         return
     raise HTTPException(
         status_code=400,
@@ -337,6 +333,21 @@ def boot(vk_user_id: int, launch: dict[str, str] = Depends(vk_launch_from_header
     }
 
 
+class PrivacyConsentRequest(VkUserRequest, PrivacyConsentMixin):
+    pass
+
+
+@app.post("/api/privacy/consent")
+def privacy_consent(
+    body: PrivacyConsentRequest,
+    launch: dict[str, str] = Depends(vk_launch_from_header),
+):
+    _guard(body.vk_user_id, launch)
+    _require_privacy_consent(body, body.vk_user_id)
+    save_privacy_consent(body.vk_user_id)
+    return {"success": True, "privacyConsentVersion": PRIVACY_CONSENT_VERSION}
+
+
 @app.get("/api/config/public")
 def public_config() -> dict[str, str | int]:
     cfg = _cfg()
@@ -372,7 +383,7 @@ def auth_status(vk_user_id: int, launch: dict[str, str] = Depends(vk_launch_from
 @app.post("/api/auth/phone")
 def auth_phone(body: PhoneRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
     _guard(body.vk_user_id, launch)
-    _require_privacy_consent(body)
+    _require_privacy_consent(body, body.vk_user_id)
     try:
         result = check_phone(body.vk_user_id, body.phone, _cfg())
         _remember_privacy_consent(body.vk_user_id)
@@ -742,7 +753,8 @@ def schedule_book_eligibility(
 def schedule_book(body: BookScheduleRequest, launch: dict[str, str] = Depends(vk_launch_from_header)):
     _guard(body.vk_user_id, launch)
     if body.phone:
-        _require_privacy_consent(body)
+        _require_privacy_consent(body, body.vk_user_id)
+        _remember_privacy_consent(body.vk_user_id)
     try:
         return book_schedule_class(
             body.vk_user_id,

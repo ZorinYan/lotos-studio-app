@@ -16,7 +16,7 @@ import { WelcomeBanner } from './components/WelcomeBanner'
 import type { AppTab } from './components/BottomNav'
 import { AuthPage } from './pages/AuthPage'
 import { ConsentGate } from './pages/ConsentGate'
-import { hasPrivacyConsent } from './utils/privacyConsent'
+import { hasPrivacyConsent, rememberPrivacyConsent } from './utils/privacyConsent'
 import { CabinetPage } from './pages/CabinetPage'
 import { HomePage } from './pages/HomePage'
 import { RecordsPage } from './pages/RecordsPage'
@@ -62,7 +62,8 @@ function AppContent() {
   const [authenticated, setAuthenticated] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState(false)
   const [tourOpen, setTourOpen] = useState(false)
-  const [privacyAccepted, setPrivacyAccepted] = useState(() => hasPrivacyConsent())
+  const [privacyAccepted, setPrivacyAccepted] = useState<boolean | null>(null)
+  const [bootSettled, setBootSettled] = useState(false)
 
   const applyUserPrefs = useCallback(
     (prefs: UserPrefs, options?: { showWelcome?: boolean }) => {
@@ -143,10 +144,12 @@ function AppContent() {
   }, [ready, vkUser])
 
   useEffect(() => {
-    if (!ready || !vkUser || !privacyAccepted) return
+    if (!ready || !vkUser) return
 
     let cancelled = false
-    setScreen('auth')
+    setPrivacyAccepted(null)
+    setBootSettled(false)
+    setScreen('loading')
     setSessionChecking(true)
     setBootError(null)
 
@@ -158,15 +161,56 @@ function AppContent() {
 
     void (async () => {
       try {
-        await checkSession(vkUser.id)
+        const boot = await fetchBoot(vkUser.id)
+        if (cancelled) return
+
+        const accepted = Boolean(boot.prefs.privacyConsentAccepted)
+        if (accepted) {
+          rememberPrivacyConsent()
+        }
+        setConfig(boot.config)
+        setPrivacyAccepted(accepted)
+        if (!accepted) {
+          return
+        }
+
+        applySession(boot.auth)
+        setColorScheme(boot.prefs.colorScheme)
+        if (boot.auth.authenticated) {
+          if (boot.auth.role === 'staff') {
+            void prefetchStaffHome(vkUser.id)
+          } else {
+            warmupClientTabs(vkUser.id)
+          }
+          setScreen('home')
+          if (boot.auth.role !== 'staff' && !boot.prefs.welcomeBannerSeen) {
+            setWelcomeOpen(true)
+          }
+          if (boot.auth.role !== 'staff') {
+            void loadUserSettings(vkUser.id)
+          }
+        } else {
+          setScreen('auth')
+        }
       } catch (err) {
-        if (!cancelled) {
+        if (cancelled) return
+        const accepted = hasPrivacyConsent()
+        setPrivacyAccepted(accepted)
+        if (!accepted) {
+          return
+        }
+        try {
+          await checkSession(vkUser.id)
+        } catch (sessionErr) {
+          if (cancelled) return
           const message =
-            err instanceof ApiError
-              ? err.message
-              : err instanceof Error
-                ? err.message
-                : 'Не удалось загрузить приложение'
+            sessionErr instanceof ApiError
+              ? sessionErr.message
+              : sessionErr instanceof Error
+                ? sessionErr.message
+                : err instanceof Error
+                  ? err.message
+                  : 'Не удалось загрузить приложение'
           setBootError(message)
           setScreen('auth')
         }
@@ -174,6 +218,7 @@ function AppContent() {
         window.clearTimeout(unlockFormTimer)
         if (!cancelled) {
           setSessionChecking(false)
+          setBootSettled(true)
         }
       }
     })()
@@ -182,7 +227,7 @@ function AppContent() {
       cancelled = true
       window.clearTimeout(unlockFormTimer)
     }
-  }, [ready, vkUser, privacyAccepted, checkSession])
+  }, [ready, vkUser, applySession, checkSession, loadUserSettings, setColorScheme])
 
   const handleAuthenticated = useCallback(async (session?: AuthSessionPayload) => {
     if (!vkUser) return
@@ -343,10 +388,10 @@ function AppContent() {
 
   useEffect(() => {
     if (!ready) return
-    if (vkError || !vkUser || !privacyAccepted || screen !== 'loading') {
+    if (vkError || !vkUser || bootSettled) {
       dismissBootSplash()
     }
-  }, [ready, screen, vkError, vkUser, privacyAccepted])
+  }, [ready, vkError, vkUser, bootSettled])
 
   // При смене вкладки всегда начинаем сверху — без «приспущенного» скролла.
   useEffect(() => {
@@ -382,10 +427,21 @@ function AppContent() {
     )
   }
 
+  if (!bootSettled || privacyAccepted === null) {
+    return (
+      <LotosAppShell>
+        {hasBootSplash() ? null : <LotosSplash intro />}
+      </LotosAppShell>
+    )
+  }
+
   if (!privacyAccepted) {
     return (
       <LotosAppShell>
-        <ConsentGate onAccepted={() => setPrivacyAccepted(true)} />
+        <ConsentGate
+          vkUserId={vkUser.id}
+          onAccepted={() => setPrivacyAccepted(true)}
+        />
       </LotosAppShell>
     )
   }
@@ -409,7 +465,7 @@ function AppContent() {
     }
 
     if (screen === 'loading') {
-      return hasBootSplash() ? null : <LotosSplash label="Подключаем кабинет" />
+      return hasBootSplash() ? null : <LotosSplash intro />
     }
 
     if (screen === 'home') {
@@ -536,18 +592,12 @@ function hasBootSplash() {
   return Boolean(document.getElementById('lotos-boot'))
 }
 
-const INTRO_SEEN_KEY = 'lotos_intro_seen'
-const BOOT_INTRO_FIRST_MS = 5000
-const BOOT_INTRO_REPEAT_MS = 2000
+const BOOT_INTRO_MS = 4500
 let bootHideTimer = 0
 
 function introMinDuration() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0
-  try {
-    return localStorage.getItem(INTRO_SEEN_KEY) ? BOOT_INTRO_REPEAT_MS : BOOT_INTRO_FIRST_MS
-  } catch {
-    return BOOT_INTRO_REPEAT_MS
-  }
+  return BOOT_INTRO_MS
 }
 
 function dismissBootSplash() {
@@ -558,11 +608,6 @@ function dismissBootSplash() {
   const wait = Math.max(0, introMinDuration() - (performance.now() - startedAt))
 
   bootHideTimer = window.setTimeout(() => {
-    try {
-      localStorage.setItem(INTRO_SEEN_KEY, '1')
-    } catch {
-      // localStorage may be unavailable inside some VK webviews
-    }
     boot.classList.add('lotos-boot--hide')
     window.setTimeout(() => document.documentElement.classList.remove('lotos-booting'), 260)
     window.setTimeout(() => boot.remove(), 1000)

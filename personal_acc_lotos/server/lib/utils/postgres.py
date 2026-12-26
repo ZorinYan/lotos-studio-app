@@ -202,6 +202,15 @@ _SCHEMA_STATEMENTS = (
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS privacy_consent_at TIMESTAMPTZ",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS privacy_consent_version TEXT",
     """
+    CREATE TABLE IF NOT EXISTS privacy_consents (
+      vk_user_id              BIGINT PRIMARY KEY,
+      privacy_consent_version TEXT NOT NULL,
+      privacy_consent_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+    """,
+    "ALTER TABLE privacy_consents ENABLE ROW LEVEL SECURITY",
+    "REVOKE ALL ON TABLE privacy_consents FROM anon, authenticated",
+    """
     CREATE TABLE IF NOT EXISTS staff_accounts (
       phone                 VARCHAR(11) PRIMARY KEY,
       yclients_staff_id     INTEGER NOT NULL,
@@ -257,13 +266,16 @@ _SCHEMA_STATEMENTS = (
 def ensure_schema() -> None:
     """Создаёт недостающие таблицы и закрывает публичный доступ через anon key."""
 
-    def migrate(cur):
-        cur.execute("SET LOCAL lock_timeout = '8s'")
-        cur.execute("SET LOCAL statement_timeout = '20s'")
-        for statement in _SCHEMA_STATEMENTS:
+    def migrate_one(statement: str):
+        def _run(cur):
             cur.execute(statement)
 
-    run_db(migrate)
+        return _run
+
+    # Transaction pooler рвёт соединение, если в одной транзакции
+    # несколько команд или DDL вместе с SET LOCAL. Каждый statement — отдельно.
+    for statement in _SCHEMA_STATEMENTS:
+        run_db(migrate_one(statement))
     logger.info("PostgreSQL schema ready")
 
 
