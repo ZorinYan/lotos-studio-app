@@ -17,6 +17,8 @@ import { AppHeader } from '../components/AppHeader'
 import { AbonementCard } from '../components/ui/AbonementCard'
 import { AbonementModal } from '../components/ui/AbonementModal'
 import { LotosMark } from '../components/ui/LotosMark'
+import { CabinetFestive, CabinetFestiveLine } from '../components/NewYearDecor'
+import { useNewYearTheme } from '../hooks/useNewYearTheme'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { RecordCard } from '../components/ui/RecordCard'
 import { RecordModal } from '../components/ui/RecordModal'
@@ -52,6 +54,7 @@ export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRec
   const [selectedRecord, setSelectedRecord] = useState<UserRecord | null>(null)
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null)
   const showAvatarPhoto = Boolean(avatarUrl) && failedAvatar !== avatarUrl
+  const festive = useNewYearTheme()
 
   const load = useCallback(async (isRefresh = false) => {
     if (!isRefresh) {
@@ -139,9 +142,10 @@ export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRec
       <PullToRefresh onRefresh={() => load(true)} refreshing={refreshing}>
       <div className="cabinet-page__content">
         <RevealStack>
-          <section className="cabinet-hero">
+          <section className={`cabinet-hero${festive ? ' cabinet-hero--festive' : ''}`}>
             <div className="cabinet-hero__glow" aria-hidden="true" />
             <LotosMark size={92} bloom={false} className="cabinet-hero__mark" />
+            {festive && <CabinetFestive />}
             <div className="cabinet-hero__inner">
               <div
                 className={`cabinet-hero__avatar${showAvatarPhoto ? ' cabinet-hero__avatar--photo' : ''}`}
@@ -171,6 +175,7 @@ export function CabinetPage({ vkUserId, avatarUrl, studioName, onBack, onOpenRec
                 {firstName ? `${firstName}, рады видеть вас в студии` : 'Рады видеть вас в студии'}
               </p>
             )}
+            {festive && <CabinetFestiveLine />}
           </section>
 
           <PracticeSection data={practice} />

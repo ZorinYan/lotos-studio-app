@@ -28,6 +28,9 @@
           document.documentElement.setAttribute('data-lotos-theme', 'dark')
           document.documentElement.style.colorScheme = 'dark'
         }
+        if (localStorage.getItem('lotos_new_year_theme') === '1') {
+          document.documentElement.setAttribute('data-lotos-season', 'new-year')
+        }
       } catch (e) {}
     </script>
     <script>

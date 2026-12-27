@@ -29,18 +29,32 @@ import { LotosThemeProvider, useLotosTheme } from './hooks/useLotosTheme'
 import { useVkApp } from './hooks/useVkApp'
 import { markWelcomeBannerSeen } from './utils/welcomeBanner'
 import { isAppTourSeen, markAppTourSeen } from './utils/appTour'
+import { NewYearAtmosphere } from './components/NewYearAtmosphere'
+import { NewYearThemeContext } from './hooks/useNewYearTheme'
+import { applyNewYearTheme, readCachedNewYearTheme } from './utils/newYearTheme'
 import './App.css'
+
+applyNewYearTheme(readCachedNewYearTheme())
 
 type Screen = 'loading' | 'auth' | AppTab
 
 const TAB_SCREENS: AppTab[] = ['home', 'schedule', 'cabinet', 'records', 'settings']
 
-function LotosAppShell({ children }: { children: ReactNode }) {
+function LotosAppShell({
+  children,
+  newYearTheme = false,
+}: {
+  children: ReactNode
+  newYearTheme?: boolean
+}) {
   const { colorScheme } = useLotosTheme()
 
   return (
     <ConfigProvider colorScheme={colorScheme}>
-      <AppRoot className="lotos-app">{children}</AppRoot>
+      <NewYearThemeContext.Provider value={newYearTheme}>
+        {newYearTheme ? <NewYearAtmosphere /> : null}
+        <AppRoot className="lotos-app">{children}</AppRoot>
+      </NewYearThemeContext.Provider>
     </ConfigProvider>
   )
 }
@@ -64,6 +78,13 @@ function AppContent() {
   const [tourOpen, setTourOpen] = useState(false)
   const [privacyAccepted, setPrivacyAccepted] = useState<boolean | null>(null)
   const [bootSettled, setBootSettled] = useState(false)
+  const [newYearTheme, setNewYearTheme] = useState(readCachedNewYearTheme)
+
+  const applyStudioTheme = useCallback((nextConfig: PublicConfig | null) => {
+    const enabled = Boolean(nextConfig?.newYearTheme)
+    setNewYearTheme(enabled)
+    applyNewYearTheme(enabled)
+  }, [])
 
   const applyUserPrefs = useCallback(
     (prefs: UserPrefs, options?: { showWelcome?: boolean }) => {
@@ -111,6 +132,7 @@ function AppContent() {
   const checkSession = useCallback(async (userId: number) => {
     const boot = await fetchBoot(userId)
     setConfig(boot.config)
+    applyStudioTheme(boot.config)
     applySession(boot.auth)
     setColorScheme(boot.prefs.colorScheme)
     if (boot.auth.authenticated) {
@@ -129,7 +151,7 @@ function AppContent() {
     } else {
       setScreen('auth')
     }
-  }, [applySession, loadUserSettings, setColorScheme])
+  }, [applySession, applyStudioTheme, loadUserSettings, setColorScheme])
 
   useEffect(() => {
     if (!ready || !vkUser) return
@@ -169,6 +191,7 @@ function AppContent() {
           rememberPrivacyConsent()
         }
         setConfig(boot.config)
+        applyStudioTheme(boot.config)
         setPrivacyAccepted(accepted)
         if (!accepted) {
           return
@@ -227,7 +250,7 @@ function AppContent() {
       cancelled = true
       window.clearTimeout(unlockFormTimer)
     }
-  }, [ready, vkUser, applySession, checkSession, loadUserSettings, setColorScheme])
+  }, [ready, vkUser, applySession, applyStudioTheme, checkSession, loadUserSettings, setColorScheme])
 
   const handleAuthenticated = useCallback(async (session?: AuthSessionPayload) => {
     if (!vkUser) return
@@ -263,6 +286,7 @@ function AppContent() {
     try {
       const boot = await fetchBoot(vkUser.id)
       setConfig(boot.config)
+      applyStudioTheme(boot.config)
       applySession(boot.auth)
       if (!boot.auth.authenticated) {
         setBootError('Сессия не сохранилась. Попробуйте войти снова.')
@@ -284,7 +308,7 @@ function AppContent() {
       )
       setScreen('auth')
     }
-  }, [vkUser, applySession, loadUserSettings, applyUserPrefs])
+  }, [vkUser, applySession, applyStudioTheme, loadUserSettings, applyUserPrefs])
 
   const handleWelcomeClose = useCallback(() => {
     if (vkUser) {
@@ -318,12 +342,13 @@ function AppContent() {
     try {
       const publicConfig = await fetchPublicConfig()
       setConfig(publicConfig)
+      applyStudioTheme(publicConfig)
     } catch {
       // расписание доступно и без публичного конфига
     }
     setGuestSchedule(true)
     setScreen('schedule')
-  }, [vkUser])
+  }, [vkUser, applyStudioTheme])
 
   const handleLogout = useCallback(() => {
     if (!vkUser) return
@@ -411,7 +436,7 @@ function AppContent() {
 
   if (!ready) {
     return (
-      <LotosAppShell>
+      <LotosAppShell newYearTheme={newYearTheme}>
         {hasBootSplash() ? null : <LotosSplash intro />}
       </LotosAppShell>
     )
@@ -419,7 +444,7 @@ function AppContent() {
 
   if (vkError || !vkUser) {
     return (
-      <LotosAppShell>
+      <LotosAppShell newYearTheme={newYearTheme}>
         <Placeholder title="Ошибка">
           {vkError ?? 'Не удалось определить пользователя VK'}
         </Placeholder>
@@ -429,7 +454,7 @@ function AppContent() {
 
   if (!bootSettled || privacyAccepted === null) {
     return (
-      <LotosAppShell>
+      <LotosAppShell newYearTheme={newYearTheme}>
         {hasBootSplash() ? null : <LotosSplash intro />}
       </LotosAppShell>
     )
@@ -437,7 +462,7 @@ function AppContent() {
 
   if (!privacyAccepted) {
     return (
-      <LotosAppShell>
+      <LotosAppShell newYearTheme={newYearTheme}>
         <ConsentGate
           vkUserId={vkUser.id}
           onAccepted={() => setPrivacyAccepted(true)}
@@ -563,7 +588,7 @@ function AppContent() {
   }
 
   return (
-    <LotosAppShell>
+    <LotosAppShell newYearTheme={newYearTheme}>
       {showTabShell ? (
         <AppTabShell
           activeTab={screen as AppTab}

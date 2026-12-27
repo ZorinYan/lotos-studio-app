@@ -20,6 +20,7 @@ export type PublicConfig = {
   bookingUrl: string
   studioPhone?: string
   vkGroupId?: number
+  newYearTheme?: boolean
 }
 
 export type AuthStep = 'password' | 'authenticated' | 'setPassword'

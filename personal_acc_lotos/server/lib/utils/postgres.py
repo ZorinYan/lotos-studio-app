@@ -260,6 +260,20 @@ _SCHEMA_STATEMENTS = (
     "ALTER TABLE demo_sessions ENABLE ROW LEVEL SECURITY",
     "ALTER TABLE reminder_log ENABLE ROW LEVEL SECURITY",
     "REVOKE ALL ON TABLE users, staff_accounts, demo_sessions, reminder_log FROM anon, authenticated",
+    """
+    CREATE TABLE IF NOT EXISTS app_settings (
+      id               SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+      new_year_theme   BOOLEAN NOT NULL DEFAULT TRUE,
+      updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+    """,
+    """
+    INSERT INTO app_settings (id, new_year_theme)
+    VALUES (1, TRUE)
+    ON CONFLICT (id) DO NOTHING
+    """,
+    "ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY",
+    "REVOKE ALL ON TABLE app_settings FROM anon, authenticated",
 )
 
 

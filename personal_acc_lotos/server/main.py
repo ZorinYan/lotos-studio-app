@@ -45,6 +45,7 @@ from privacy_consent import (
     has_current_privacy_consent,
     save_privacy_consent,
 )
+from app_theme import is_new_year_theme_enabled
 from _lib_path import ensure_lib_path
 from keepalive import KeepAliveService, start_from_env
 from runtime_reset import reset_runtime_state
@@ -306,10 +307,11 @@ def boot(vk_user_id: int, launch: dict[str, str] = Depends(vk_launch_from_header
         raise HTTPException(status_code=400, detail="Некорректный vk_user_id")
     _guard(vk_user_id, launch)
     cfg = _cfg()
-    config_payload: dict[str, str | int] = {
+    config_payload: dict[str, str | int | bool] = {
         "studioName": cfg.studio_name,
         "bookingUrl": cfg.yclients_booking_url,
         "studioPhone": cfg.studio_phone,
+        "newYearTheme": is_new_year_theme_enabled(),
     }
     if cfg.vk_group_id:
         config_payload["vkGroupId"] = cfg.vk_group_id
@@ -349,12 +351,13 @@ def privacy_consent(
 
 
 @app.get("/api/config/public")
-def public_config() -> dict[str, str | int]:
+def public_config() -> dict[str, str | int | bool]:
     cfg = _cfg()
-    payload: dict[str, str | int] = {
+    payload: dict[str, str | int | bool] = {
         "studioName": cfg.studio_name,
         "bookingUrl": cfg.yclients_booking_url,
         "studioPhone": cfg.studio_phone,
+        "newYearTheme": is_new_year_theme_enabled(),
     }
     if cfg.vk_group_id:
         payload["vkGroupId"] = cfg.vk_group_id

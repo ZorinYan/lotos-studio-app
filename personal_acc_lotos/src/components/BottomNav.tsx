@@ -6,7 +6,9 @@ import {
   Icon24UserCircleOutline,
 } from '@vkontakte/icons'
 import type { CSSProperties } from 'react'
+import { useNewYearTheme } from '../hooks/useNewYearTheme'
 import { tapSelection } from '../vkBridge'
+import { NavSnowCap, NavStar } from './NewYearDecor'
 import './BottomNav.css'
 
 export type AppTab = 'home' | 'schedule' | 'cabinet' | 'records' | 'settings'
@@ -50,12 +52,14 @@ function TabIcon({ tab }: { tab: AppTab }) {
 export function BottomNav({ active, onSelect, tabs }: BottomNavProps) {
   const visibleTabs = tabs ? TABS.filter((t) => tabs.includes(t.id)) : TABS
   const activeIndex = visibleTabs.findIndex((t) => t.id === active)
+  const festive = useNewYearTheme()
   return (
     <nav
-      className="bottom-nav"
+      className={`bottom-nav${festive ? ' bottom-nav--festive' : ''}`}
       aria-label="Основное меню"
       style={{ ['--tabs-count']: visibleTabs.length, ['--active-index']: activeIndex } as CSSProperties}
     >
+      {festive && <NavSnowCap />}
       {activeIndex >= 0 && (
         <span className="bottom-nav__indicator" aria-hidden="true">
           <span key={active} className="bottom-nav__indicator-blob" />
@@ -76,6 +80,7 @@ export function BottomNav({ active, onSelect, tabs }: BottomNavProps) {
             }}
           >
             <TabIcon tab={id} />
+            {festive && isActive && <NavStar key={id} />}
             <span className="bottom-nav__label">{label}</span>
           </button>
         )
